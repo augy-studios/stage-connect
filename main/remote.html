@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <script>
+        (function () {
+            var k = "stageconnect";
+            var m = localStorage.getItem(k + ".mode") || "light";
+
+            // Time based mode. Resolved here rather than in theme.js because
+            // theme.js runs after first paint, and an evening reader would
+            // otherwise watch a white page turn dark. Keep the two hours in step
+            // with LIGHT_FROM_HOUR and LIGHT_UNTIL_HOUR in theme.js.
+            document.documentElement.setAttribute("data-mode-preference", m);
+            if (m === "time") {
+                var h = new Date().getHours();
+                m = h >= 9 && h < 18 ? "light" : "dark";
+            }
+
+            var c = localStorage.getItem(k + ".colorTheme") || "classic";
+            document.documentElement.setAttribute("data-mode", m);
+            document.documentElement.setAttribute("data-color-theme", c);
+        })();
+    </script>
+
+    <meta charset="utf-8">
+    <title data-i18n="remote.page-title">Phone remote | Stage Connect</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <link rel="manifest" href="/manifest.json" />
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <link rel="stylesheet" href="/style.css">
+    <meta name="theme-color" content="#ccffcc" />
+    <link rel="icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/SCL-main.png">
+    <script type="module" src="/assets/i18n/boot.js"></script>
+</head>
+
+<body data-site-key="app.name" class="remote-page">
+    <div id="toast-container" aria-live="polite"></div>
+
+    <header class="topbar glass">
+        <a class="topbar-brand" href="/" aria-label="Stage Connect home" data-i18n-attr="aria-label:a11y.home">
+            <img src="/SCL-main.png" class="brand-icon" alt="" />
+            <span class="brand-name" data-i18n="remote.brand">Remote</span>
+        </a>
+        <div class="topbar-actions">
+            <div data-language-switcher data-button-class="btn btn-ghost lang-btn" data-compact="true"></div>
+            <button class="icon-btn" id="themeBtn" type="button" aria-label="Theme" title="Theme" data-i18n-attr="aria-label:theme.title, title:theme.title">
+                <span data-icon="sun"></span>
+            </button>
+        </div>
+    </header>
+
+    <main class="remote-main">
+        <!-- Join -->
+        <section class="remote-join panel-card" id="remote-join">
+            <span class="remote-join-icon" data-icon="smartphone"></span>
+            <h1 class="remote-title" data-i18n="remote.join-title">Control a stage from your phone</h1>
+            <p class="panel-note" data-i18n="remote.join-intro">Open Phone remote in the stage editor, then scan its QR code or type the code it shows.</p>
+            <form class="remote-form" id="remote-form" novalidate>
+                <label class="form-label" for="remote-code-input" data-i18n="remote.code-label">Code</label>
+                <input class="form-input remote-code-input" id="remote-code-input" inputmode="text" autocomplete="off"
+                    autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="ABC 234" />
+                <button class="btn btn-primary btn-full" type="submit">
+                    <span data-icon="wifi"></span>
+                    <span data-i18n="remote.connect">Connect</span>
+                </button>
+            </form>
+            <p class="remote-status" id="remote-join-status" role="status"></p>
+            <p class="remote-note" data-i18n="remote.network-note">Both devices need to be on the same wifi, or the phone's hotspot. Nothing goes through our servers.</p>
+        </section>
+
+        <!-- Controls -->
+        <section class="remote-controls" id="remote-controls" hidden>
+            <div class="remote-bar panel-card">
+                <div class="remote-bar-text">
+                    <p class="remote-stage-title" id="remote-stage-title"></p>
+                    <p class="remote-status" id="remote-status" role="status"></p>
+                </div>
+                <button class="btn btn-secondary btn-sm" type="button" id="remote-leave" data-i18n="remote.disconnect">Disconnect</button>
+            </div>
+            <div class="remote-reconnect panel-card" id="remote-reconnect" hidden>
+                <p id="remote-reconnect-text"></p>
+                <button class="btn btn-primary btn-sm" type="button" id="remote-retry">
+                    <span data-icon="refresh"></span>
+                    <span data-i18n="remote.reconnect">Reconnect</span>
+                </button>
+            </div>
+            <div id="remote-body" aria-live="polite"></div>
+        </section>
+    </main>
+
+    <!-- Theme Modal -->
+    <div class="modal-backdrop hidden" id="themeModal">
+        <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
+            <div class="modal-head">
+                <h2 id="themeModalTitle" data-i18n="theme.title">Theme</h2>
+                <button class="icon-btn small" type="button" data-close-modal="themeModal" aria-label="Close" data-i18n-attr="aria-label:common.close">
+                    <span data-icon="close"></span>
+                </button>
+            </div>
+            <p class="modal-section-label" data-i18n="theme.mode">Mode</p>
+            <div class="mode-toggle" id="modeToggle">
+                <button class="mode-btn" type="button" data-mode="light" aria-pressed="false"><span data-icon="sun"></span><span data-i18n="theme.light">Light</span></button>
+                <button class="mode-btn" type="button" data-mode="dark" aria-pressed="false"><span data-icon="moon"></span><span data-i18n="theme.dark">Dark</span></button>
+                <button class="mode-btn mode-btn-wide" type="button" data-mode="time" aria-pressed="false"><span data-icon="clock"></span><span data-i18n="theme.time">Time-based</span></button>
+            </div>
+            <p class="mode-note" id="modeNote" hidden></p>
+            <p class="modal-section-label" data-i18n="theme.brand">Brand colour</p>
+            <div class="swatch-grid" id="swatchGrid"></div>
+        </div>
+    </div>
+
+    <script src="/js/icons.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/theme.js"></script>
+    <script src="/js/reactions.js"></script>
+    <script src="/js/p2p.js"></script>
+    <script src="/js/remote.js"></script>
+    <script src="/js/sw-update.js"></script>
+</body>
+
+</html>

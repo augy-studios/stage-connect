@@ -15,9 +15,9 @@ stage-connect/
 │   ├── public/        → Static frontend (HTML, CSS, JS, PWA)
 │   ├── api/           → Serverless functions
 │   │   ├── auth/      → register, login, logout, me
-│   │   ├── stages/    → create, list, publish, unpublish
+│   │   ├── stages/    → create, list, publish, unpublish, delete, settings
 │   │   └── interactions/ → poll, qa, quiz, survey, wordcloud, reaction, chat, comment
-│   ├── lib/           → Shared helpers (supabase.js, auth.js)
+│   ├── lib/           → Shared helpers (supabase.js, auth.js, reactions.js)
 │   ├── package.json
 │   └── vercel.json
 │
@@ -28,6 +28,10 @@ stage-connect/
 │
 ├── shared/
 │   └── db-schema.sql  → All Supabase table definitions
+│
+├── tools/
+│   ├── sync-shared.mjs     → Copies shared files main → live, writes lib/icon-names.js and the service workers' icon lists (--check to verify)
+│   └── make-slug-words.mjs → Builds main/assets/slug-words.json from docs/wordlist.json
 │
 └── README.md
 ```
@@ -93,9 +97,21 @@ Place your own `icon-192.png` and `icon-512.png` in:
 | Q&A | Pin, mark answered, hide | Submit question, vote |
 | Quiz | Create questions, activate, view answers | Answer with countdown |
 | Surveys | Create multi-question surveys | Submit once |
-| Reactions | View counts live | Tap reaction |
+| Reactions | Pick the stage's set from thousands of icons, reorder, let the audience add their own | Tap or hold, add their own if allowed |
 | Chat | View, clear all | Send message |
 | Comments | View, hide, vote counts | Post, upvote/downvote |
+
+Around them:
+
+- **Languages:** English, 中文（新加坡）, Bahasa Melayu and தமிழ். Strings live in `main/assets/i18n/*.json`; check them with `node main/assets/i18n/check-keys.mjs --usage`.
+- **Reaction icons:** the same libraries as the GFTV link tree (IconOven, Lucide, Tabler, Animals, Lucide Lab) in `js/icon-sets/`. The five originals map to IconOven's heart, fire, clap, shocked and laugh. The service workers keep the libraries in their own cache, so the picker works offline. Credits are at `/credits`.
+- **Homepage:** a 3D stage drawn with three.js (`js/vendor/`, MIT) and live mock demos in `js/landing/`. three.js loads only on the homepage, only where WebGL works and motion is allowed; everyone else gets the animated DOM demo instead.
+- **Phone remote:** the editor's **Phone remote** pairs a phone at `/remote` over WebRTC with STUN only (PeerJS); nothing passes through our servers. Both devices need to be on the same network.
+- **Slug suggestions:** **Suggest a slug** in the Go Live dialog offers three friendly slugs (`sunny-otter-meadow`).
+- **Page tours** on first visit to each page except the homepage, replayable from the compass button.
+- **Edge tray** on the live page for switching features, language and theme.
+
+A stage's reaction set and audience switch are stored in `uwustage_stages.settings` (`reactions`, `allowAudienceReactions`), so no migration is needed.
 
 ---
 
@@ -107,3 +123,13 @@ Place your own `icon-192.png` and `icon-512.png` in:
 4. Edge function `live/api/stage/[slug].js` fetches stage data from Supabase
 5. `live.html` loads and calls the main API on `stage.uwuapps.org` for all interactions
 6. When presenter clicks **End Session**, `POST /api/stages/unpublish` → sets `is_live=false`, `slug=null` (slug is released for anyone else to use)
+
+## Editing shared files
+
+`css/theme.css`, `css/components.css`, most of `js/` and `assets/i18n/` are used by both sites. Edit them in `main/`, then run:
+
+```bash
+node tools/sync-shared.mjs
+```
+
+Bump `CACHE` in `main/sw.js` and `live/sw.js` on every deploy that changes what they serve, and `ICON_CACHE` only when the icon libraries change.

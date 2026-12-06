@@ -2,32 +2,29 @@
 
 body { line-height: 1.5; }
 
-/* Topbar */
-.topbar {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
-    height: 56px;
-    border-radius: 0;
+/* Brand line: logo and name only (docs/edge-tray-spec.md 5.1), with the
+   stage title under it. The tray floats at the top right. */
+.live-header {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: max(16px, calc(env(safe-area-inset-top) + 12px)) 16px 4px;
 }
 
-.topbar-brand {
+.brand {
     display: flex;
     align-items: center;
     gap: 10px;
+    min-height: var(--glass-btn);
+    transition: padding-right var(--tray-time) var(--tray-ease), padding-left var(--tray-time) var(--tray-ease);
 }
 
 .brand-icon {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
 }
 
 .brand-name {
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     color: var(--ink);
     display: flex;
     align-items: center;
@@ -40,50 +37,73 @@ body { line-height: 1.5; }
     background: color-mix(in srgb, var(--live) 14%, transparent);
     color: var(--live);
     font-size: 0.65rem;
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 999px;
     letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.live-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: livePulse 1.6s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+    50% { opacity: 0.35; }
 }
 
 .stage-title-display {
-    font-size: 0.88rem;
-    color: var(--muted);
-    max-width: 200px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.topbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-}
-
-.btn-ghost {
-    background: none;
-    border: 1.5px solid transparent;
-    color: var(--muted);
-    text-decoration: none;
-}
-
-.btn-ghost:hover {
-    background: var(--surface-strong);
-    border-color: var(--surface-border);
+    margin-top: 6px;
+    font-size: 1.4rem;
+    line-height: 1.25;
     color: var(--ink);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
 }
 
-.btn-icon {
-    padding: 7px 10px;
+.stage-title-display:empty {
+    display: none;
 }
 
-.btn-label {
-    font-size: 0.82rem;
+.live-page,
+.brand {
+    transition: padding-right var(--tray-time) var(--tray-ease), padding-left var(--tray-time) var(--tray-ease);
 }
 
-@media (max-width: 540px) {
-    .btn-label { display: none; }
+@media (max-width: 920px) {
+    body.tray-open .live-page,
+    body.tray-open .live-header {
+        padding-right: calc(var(--glass-btn) + var(--edge) + 12px);
+    }
+
+    body:not(.tray-open) .brand {
+        padding-right: calc(24px + 10px - 16px);
+    }
+}
+
+.live-panel-title {
+    font-size: 1rem;
+    font-weight: normal;
+    color: var(--muted);
+    margin: 4px 0 12px;
+}
+
+.live-footer {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom));
+    text-align: center;
+    font-size: 0.8rem;
+}
+
+.live-footer a {
+    color: var(--muted);
 }
 
 /* Name prompt */
@@ -170,45 +190,6 @@ body { line-height: 1.5; }
     max-width: 680px;
     margin: 0 auto;
     padding: 16px;
-}
-
-.live-tabs {
-    display: flex;
-    gap: 4px;
-    padding: 6px;
-    border-radius: 14px;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-}
-
-.live-tab {
-    flex: 1;
-    min-width: 70px;
-    padding: 8px 10px;
-    font-size: 0.82rem;
-    color: var(--muted);
-    border-radius: 9px;
-    transition: background 0.15s, color 0.15s;
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-}
-
-.live-tab svg {
-    width: 15px;
-    height: 15px;
-}
-
-.live-tab:hover {
-    background: var(--surface-strong);
-    color: var(--ink);
-}
-
-.live-tab.active {
-    background: var(--brand-fill);
-    color: var(--on-brand);
 }
 
 .live-panel {
@@ -705,12 +686,130 @@ body { line-height: 1.5; }
     border-radius: 3px;
 }
 
-@media (max-width: 480px) {
-    .live-tab .tab-label {
-        display: none;
-    }
+/* ===== Refresh and new parts ===== */
+.panel-card {
+    border-radius: 20px;
+}
 
-    .live-tabs {
-        gap: 2px;
+.poll-option,
+.quiz-option {
+    width: 100%;
+    text-align: start;
+    font: inherit;
+    color: var(--ink);
+}
+
+.panel-card.is-pinned {
+    border-color: var(--brand-fill-strong);
+}
+
+.qa-pinned,
+.qa-answered {
+    color: var(--brand-ink);
+}
+
+.vote-btn.on {
+    background: var(--brand-fill);
+    color: var(--on-brand);
+}
+
+.chat-msg.mine {
+    border-color: var(--brand-fill-strong);
+}
+
+.panel-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.panel-subtitle {
+    font-size: 1rem;
+    font-weight: normal;
+    color: var(--ink);
+    margin-bottom: 2px;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+}
+
+.btn-sm svg {
+    width: 14px;
+    height: 14px;
+}
+
+.btn[hidden] {
+    display: none;
+}
+
+/* Reactions: hold to keep sending. touch-action stops a held finger from
+   scrolling or opening the long-press menu. */
+.reaction-live-btn {
+    position: relative;
+    color: var(--ink);
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    min-width: 96px;
+}
+
+.reaction-live-btn:hover {
+    transform: none;
+}
+
+.reaction-live-btn:active {
+    transform: scale(1.06);
+}
+
+.reaction-live-btn .reaction-icon {
+    display: inline-flex;
+    pointer-events: none;
+}
+
+.reaction-live-name {
+    font-size: 0.8rem;
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.reaction-live-btn.pop .reaction-icon {
+    animation: reactionPop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes reactionPop {
+    40% { transform: scale(1.3) rotate(-6deg); }
+}
+
+.reactions-live {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 10px;
+    padding: 16px 0 4px;
+}
+
+.reaction-live-btn {
+    min-width: 0;
+    padding: 14px 8px;
+}
+
+#reactions-live-extra:empty {
+    display: none;
+}
+
+#reactions-audience .reactions-live {
+    padding: 14px 0 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .live-badge::before,
+    .reaction-live-btn.pop .reaction-icon {
+        animation: none;
     }
 }

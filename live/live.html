@@ -20,6 +20,11 @@
             var c = localStorage.getItem(k + ".colorTheme") || "classic";
             document.documentElement.setAttribute("data-mode", m);
             document.documentElement.setAttribute("data-color-theme", c);
+
+            // The tray starts where it was left, without sliding on load.
+            try {
+                if (localStorage.getItem(k + ".trayOpen") === "0") document.documentElement.classList.add("tray-start-collapsed");
+            } catch (e) {}
         })();
     </script>
 
@@ -41,9 +46,9 @@
     <link rel="manifest" href="/manifest.json" />
 
     <meta charset="utf-8">
-    <title>Stage Connect Live | UwU Apps</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Join a live interactive stage: polls, Q&A, quizzes, and more.">
+    <title data-i18n="meta.title-live">Stage Connect Live | UwU Apps</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Join a live interactive stage: polls, Q&A, quizzes, and more." data-i18n-attr="content:meta.description">
 
     <meta property="og:type" content="website">
     <meta property="og:title" content="Stage Connect Live | UwU Apps" />
@@ -52,6 +57,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/theme.css">
+    <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/live.css">
     <meta name="theme-color" content="#ccffcc" />
 
@@ -65,70 +71,103 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script defer="" src="https://use.fontawesome.com/releases/v6.5.2/js/all.js"></script>
+    <script type="module" src="/assets/i18n/boot.js"></script>
 </head>
 
-<body>
+<body data-site-key="app.name-live">
     <div id="toast-container" aria-live="polite"></div>
 
-    <!-- Top bar -->
-    <header class="topbar glass">
-        <div class="topbar-brand">
-            <img src="/SCL-main.png" class="brand-icon" alt="Stage Connect" />
-            <span class="brand-name">Stage Connect <span class="live-badge">LIVE</span></span>
+    <header class="live-header">
+        <div class="brand">
+            <img src="/SCL-main.png" class="brand-icon" alt="" />
+            <span class="brand-name"><span data-i18n="app.name">Stage Connect</span> <span class="live-badge" data-i18n="common.live">LIVE</span></span>
         </div>
-        <div id="stage-title-display" class="stage-title-display"></div>
-        <div class="topbar-actions">
-            <a href="https://donate.stripe.com/28o2akeAr3hv0DK6oo" target="_blank" rel="noopener noreferrer"
-                class="btn btn-ghost btn-icon" title="Buy Augy a Coffee">
-                <span data-icon="coffee"></span>
-                <span class="btn-label">Buy me a coffee</span>
-            </a>
-            <button class="icon-btn" id="themeBtn" type="button" aria-label="Theme">
-                <span data-icon="sun"></span>
-            </button>
-        </div>
+        <p id="stage-title-display" class="stage-title-display"></p>
     </header>
 
-    <!-- Name prompt -->
-    <div id="name-prompt" class="name-prompt-overlay" hidden>
-        <div class="name-card glass">
-            <div class="name-card-icon">
-                <img src="/SCL-main.png" width="40" height="40" alt="Stage Connect" />
+    <!-- Edge tray (docs/edge-tray-spec.md) -->
+    <div class="hud-right">
+        <div id="tray" class="tray">
+            <button id="trayTab" class="tray-tab" type="button" aria-controls="trayButtons" aria-expanded="true" aria-label="Hide menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+            <div id="trayButtons" class="tray-buttons">
+                <nav class="tray-views" role="tablist" aria-label="Features" aria-orientation="vertical" data-i18n-attr="aria-label:tray.views"></nav>
+                <span class="tray-rule" id="trayRule" aria-hidden="true" hidden></span>
+                <div data-language-switcher data-button-class="glass-btn lang-btn" data-compact="true"></div>
+                <button class="glass-btn" id="themeBtn" type="button" aria-haspopup="dialog" aria-label="Theme" title="Theme" data-i18n-attr="aria-label:theme.title, title:theme.title">
+                    <span data-icon="sun"></span>
+                </button>
+                <button class="glass-btn" id="tourBtn" type="button" aria-label="Show me around" title="Show me around" data-i18n-attr="aria-label:tour.picks-title, title:tour.picks-title">
+                    <span data-icon="compass"></span>
+                </button>
+                <a class="glass-btn" href="https://donate.stripe.com/28o2akeAr3hv0DK6oo" target="_blank" rel="noopener noreferrer"
+                    aria-label="Buy Augy a Coffee" title="Buy Augy a Coffee" data-i18n-attr="aria-label:topbar.coffee-title, title:topbar.coffee-title">
+                    <span data-icon="coffee"></span>
+                </a>
             </div>
-            <h2 id="name-prompt-title">Joining Stage</h2>
-            <p>Enter your name to participate</p>
-            <div class="form-group">
-                <input type="text" id="name-input" class="form-input" placeholder="Your name (optional)" maxlength="50"
-                    autocomplete="name" />
-            </div>
-            <button class="btn btn-primary btn-full" id="name-join-btn">Join Stage</button>
         </div>
     </div>
 
-    <!-- Not found -->
-    <div id="not-found" class="center-page" hidden>
-        <div class="glass center-card">
-            <span data-icon="stage-notfound"></span>
-            <h2>Stage Not Found</h2>
-            <p>This stage is not live or the link has expired.</p>
+    <main class="live-page">
+        <!-- Name prompt -->
+        <div id="name-prompt" class="name-prompt-overlay" hidden>
+            <div class="name-card glass" role="dialog" aria-modal="true" aria-labelledby="name-prompt-title">
+                <div class="name-card-icon">
+                    <img src="/SCL-main.png" width="40" height="40" alt="" />
+                </div>
+                <h2 id="name-prompt-title" data-i18n="live.joining">Joining Stage</h2>
+                <p data-i18n="live.name-intro">Enter your name to participate</p>
+                <div class="form-group">
+                    <label class="sr-only" for="name-input" data-i18n="live.name-label">Your name</label>
+                    <input type="text" id="name-input" class="form-input" placeholder="Your name (optional)" maxlength="50"
+                        autocomplete="name" data-i18n-attr="placeholder:live.name-placeholder" />
+                </div>
+                <button class="btn btn-primary btn-full" id="name-join-btn" type="button" data-i18n="live.join">Join Stage</button>
+            </div>
         </div>
-    </div>
 
-    <!-- Live main -->
-    <div id="live-main" class="live-main" hidden>
-        <!-- Feature tabs -->
-        <nav class="live-tabs glass" id="live-tabs"></nav>
+        <!-- Not found -->
+        <div id="not-found" class="center-page" hidden>
+            <div class="glass center-card">
+                <span data-icon="stage-notfound"></span>
+                <h2 data-i18n="live.not-found">Stage Not Found</h2>
+                <p data-i18n="live.not-found-note">This stage is not live or the link has expired.</p>
+                <a class="btn btn-secondary" href="/" data-i18n="live.join-another">Join another stage</a>
+            </div>
+        </div>
 
-        <!-- Panels -->
-        <div class="live-content" id="live-content">
-            <div id="lpanel-poll" class="live-panel" data-panel="poll" hidden></div>
-            <div id="lpanel-wordcloud" class="live-panel" data-panel="wordcloud" hidden></div>
-            <div id="lpanel-qa" class="live-panel" data-panel="qa" hidden></div>
-            <div id="lpanel-quiz" class="live-panel" data-panel="quiz" hidden></div>
-            <div id="lpanel-survey" class="live-panel" data-panel="survey" hidden></div>
-            <div id="lpanel-reaction" class="live-panel" data-panel="reaction" hidden></div>
-            <div id="lpanel-chat" class="live-panel" data-panel="chat" hidden></div>
-            <div id="lpanel-comment" class="live-panel" data-panel="comment" hidden></div>
+        <!-- Live main -->
+        <div id="live-main" class="live-main" hidden>
+            <h1 class="live-panel-title" id="live-panel-title"></h1>
+            <div class="live-content" id="live-content">
+                <div id="lpanel-poll" class="live-panel" data-panel="poll" role="tabpanel" aria-labelledby="tab-poll" hidden></div>
+                <div id="lpanel-wordcloud" class="live-panel" data-panel="wordcloud" role="tabpanel" aria-labelledby="tab-wordcloud" hidden></div>
+                <div id="lpanel-qa" class="live-panel" data-panel="qa" role="tabpanel" aria-labelledby="tab-qa" hidden></div>
+                <div id="lpanel-quiz" class="live-panel" data-panel="quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden></div>
+                <div id="lpanel-survey" class="live-panel" data-panel="survey" role="tabpanel" aria-labelledby="tab-survey" hidden></div>
+                <div id="lpanel-reaction" class="live-panel" data-panel="reaction" role="tabpanel" aria-labelledby="tab-reaction" hidden></div>
+                <div id="lpanel-chat" class="live-panel" data-panel="chat" role="tabpanel" aria-labelledby="tab-chat" hidden></div>
+                <div id="lpanel-comment" class="live-panel" data-panel="comment" role="tabpanel" aria-labelledby="tab-comment" hidden></div>
+            </div>
+        </div>
+
+        <footer class="live-footer">
+            <a href="https://stage.uwuapps.org/credits" target="_blank" rel="noopener noreferrer" data-i18n="credits.link">Credits</a>
+        </footer>
+    </main>
+
+    <!-- Show me around (docs/page-tour-spec.md) -->
+    <div class="modal-backdrop hidden" id="tourModal">
+        <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="tourModalTitle">
+            <div class="modal-head">
+                <h2 id="tourModalTitle" data-i18n="tour.picks-title">Show me around</h2>
+                <button class="icon-btn small" type="button" data-close-modal="tourModal" aria-label="Close" data-i18n-attr="aria-label:common.close">
+                    <span data-icon="close"></span>
+                </button>
+            </div>
+            <div id="tourPicks" class="tourPicks"></div>
+            <p class="modal-note" data-i18n="tour.picks-note">Each page shows you around the first time you open it. Pick one to see its tour again.</p>
         </div>
     </div>
 
@@ -136,19 +175,19 @@
     <div class="modal-backdrop hidden" id="themeModal">
         <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
             <div class="modal-head">
-                <h2 id="themeModalTitle">Theme</h2>
-                <button class="icon-btn small" type="button" data-close-modal="themeModal" aria-label="Close">
+                <h2 id="themeModalTitle" data-i18n="theme.title">Theme</h2>
+                <button class="icon-btn small" type="button" data-close-modal="themeModal" aria-label="Close" data-i18n-attr="aria-label:common.close">
                     <span data-icon="close"></span>
                 </button>
             </div>
-            <p class="modal-section-label">Mode</p>
+            <p class="modal-section-label" data-i18n="theme.mode">Mode</p>
             <div class="mode-toggle" id="modeToggle">
-                <button class="mode-btn" type="button" data-mode="light" aria-pressed="false"><span data-icon="sun"></span>Light</button>
-                <button class="mode-btn" type="button" data-mode="dark" aria-pressed="false"><span data-icon="moon"></span>Dark</button>
-                <button class="mode-btn mode-btn-wide" type="button" data-mode="time" aria-pressed="false"><span data-icon="clock"></span>Time-based</button>
+                <button class="mode-btn" type="button" data-mode="light" aria-pressed="false"><span data-icon="sun"></span><span data-i18n="theme.light">Light</span></button>
+                <button class="mode-btn" type="button" data-mode="dark" aria-pressed="false"><span data-icon="moon"></span><span data-i18n="theme.dark">Dark</span></button>
+                <button class="mode-btn mode-btn-wide" type="button" data-mode="time" aria-pressed="false"><span data-icon="clock"></span><span data-i18n="theme.time">Time-based</span></button>
             </div>
             <p class="mode-note" id="modeNote" hidden></p>
-            <p class="modal-section-label">Brand colour</p>
+            <p class="modal-section-label" data-i18n="theme.brand">Brand colour</p>
             <div class="swatch-grid" id="swatchGrid"></div>
         </div>
     </div>
@@ -156,9 +195,12 @@
     <script src="/js/icons.js"></script>
     <script src="/js/ui.js"></script>
     <script src="/js/theme.js"></script>
+    <script src="/js/reactions.js"></script>
+    <script src="/js/icon-picker.js"></script>
+    <script src="/js/tour.js"></script>
+    <script src="/js/tray.js"></script>
     <script src="/live.js"></script>
     <script src="/js/sw-update.js"></script>
-
 </body>
 
 </html>

@@ -4,14 +4,17 @@
 
 (function () {
   const SW_URL = "/sw.js";
-  const SITE_NAME = "Stage Connect Live";
-
-  const COPY = {
-    label: "Update",
-    ready: `A new version of ${SITE_NAME} is ready.`,
-    reload: "Reload",
-    later: "Not now",
-  };
+  // The site's name is a translation key on <body data-site-key>, since
+  // main/ and live/ share this file.
+  function copy() {
+    const site = t(document.body.dataset.siteKey || "app.name");
+    return {
+      label: t("update.label"),
+      ready: t("update.ready", { site }),
+      reload: t("update.reload"),
+      later: t("update.later"),
+    };
+  }
 
   let registration = null;
   let waitingWorker = null;
@@ -27,15 +30,16 @@
       return;
     }
 
+    const COPY = copy();
     const bar = existing || document.createElement("div");
     bar.className = "update-notice";
     bar.setAttribute("role", "status");
     bar.setAttribute("aria-label", COPY.label);
     bar.innerHTML = `
       <div class="update-notice-inner">
-        <p>${COPY.ready}</p>
-        <button type="button" class="btn btn-primary" data-sw-update>${COPY.reload}</button>
-        <button type="button" class="btn btn-ghost" data-sw-later>${COPY.later}</button>
+        <p>${escHtml(COPY.ready)}</p>
+        <button type="button" class="btn btn-primary" data-sw-update>${escHtml(COPY.reload)}</button>
+        <button type="button" class="btn btn-ghost" data-sw-later>${escHtml(COPY.later)}</button>
       </div>
     `;
 
@@ -111,3 +115,14 @@
   if (document.readyState === "complete") registerWorker();
   else window.addEventListener("load", registerWorker, { once: true });
 })();
+
+// The bar is written by script, so a language switch must redraw it.
+window.addEventListener("i18n:change", () => {
+  const bar = document.querySelector(".update-notice");
+  if (!bar) return;
+  const site = t(document.body.dataset.siteKey || "app.name");
+  bar.setAttribute("aria-label", t("update.label"));
+  bar.querySelector("p").textContent = t("update.ready", { site });
+  bar.querySelector("[data-sw-update]").textContent = t("update.reload");
+  bar.querySelector("[data-sw-later]").textContent = t("update.later");
+});

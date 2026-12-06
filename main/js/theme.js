@@ -184,15 +184,14 @@ function initTheme() {
 function buildThemeModal() {
   const grid = document.getElementById("swatchGrid");
   if (!grid) return;
-  grid.innerHTML = COLOR_THEMES.map(
-    (t) => `
-      <button class="swatch" data-theme-id="${t.id}" style="--swatch-color:${t.hex}" type="button" aria-label="${t.label}">
-        <span class="swatch-dot"></span>
-        <span class="swatch-label">${t.label}</span>
-      </button>`
-  ).join("");
-
+  renderSwatches();
   syncThemeModalState();
+  // Swatch names and the mode note are written here, not in the markup, so
+  // they are redrawn when the language changes.
+  window.addEventListener("i18n:change", () => {
+    renderSwatches();
+    syncThemeModalState();
+  });
 
   grid.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-theme-id]");
@@ -213,6 +212,19 @@ function buildThemeModal() {
   document.addEventListener("uwu:modechange", syncThemeModalState);
 }
 
+function renderSwatches() {
+  const grid = document.getElementById("swatchGrid");
+  if (!grid) return;
+  grid.innerHTML = COLOR_THEMES.map((theme) => {
+    const label = escHtml(t(`theme.swatch.${theme.id}`));
+    return `
+      <button class="swatch" data-theme-id="${theme.id}" style="--swatch-color:${theme.hex}" type="button" aria-label="${label}">
+        <span class="swatch-dot"></span>
+        <span class="swatch-label">${label}</span>
+      </button>`;
+  }).join("");
+}
+
 function syncThemeModalState() {
   const activeTheme = getStoredColorTheme();
   const activePreference = getModePreference();
@@ -231,7 +243,7 @@ function syncThemeModalState() {
   if (note) {
     note.hidden = activePreference !== "time";
     if (activePreference === "time") {
-      note.textContent = `Following the clock. Currently ${resolvedMode}.`;
+      note.textContent = t("theme.mode-note", { mode: t(`theme.mode-${resolvedMode}`) });
     }
   }
 
@@ -256,8 +268,9 @@ function wireModals() {
       if (e.target === backdrop) closeModal(backdrop.id);
     });
   });
-  const themeBtn = document.getElementById("themeBtn");
-  if (themeBtn) themeBtn.addEventListener("click", () => openModal("themeModal"));
+  document.querySelectorAll("#themeBtn, [data-open-theme]").forEach((btn) => {
+    btn.addEventListener("click", () => openModal("themeModal"));
+  });
 }
 
 initTheme();

@@ -41,9 +41,9 @@
     <link rel="manifest" href="/manifest.json" />
 
     <meta charset="utf-8">
-    <title>Stage Connect Live | UwU Apps</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Join a live interactive stage: polls, Q&A, quizzes, and more.">
+    <title data-i18n="meta.title-live">Stage Connect Live | UwU Apps</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Join a live interactive stage: polls, Q&A, quizzes, and more." data-i18n-attr="content:meta.description">
 
     <meta property="og:type" content="website">
     <meta property="og:title" content="Stage Connect Live | UwU Apps" />
@@ -52,6 +52,7 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/theme.css">
+    <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/style.css">
     <meta name="theme-color" content="#ccffcc" />
 
@@ -65,18 +66,52 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script defer="" src="https://use.fontawesome.com/releases/v6.5.2/js/all.js"></script>
+    <script type="module" src="/assets/i18n/boot.js"></script>
 </head>
 
-<body>
-    <div class="card glass">
+<body data-site-key="app.name-live" class="join-page">
+    <div class="join-corner">
+        <div data-language-switcher data-button-class="btn btn-ghost lang-btn"></div>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Theme" title="Theme" data-i18n-attr="aria-label:theme.title, title:theme.title">
+            <span data-icon="sun"></span>
+        </button>
+    </div>
+
+    <main class="card glass">
         <div class="logo">
-            <img src="/SCL-main.png" width="32" height="32" alt="Stage Connect" />
-            <span class="logo-name">Stage Connect Live</span>
+            <img src="/SCL-main.png" width="32" height="32" alt="" />
+            <span class="logo-name" data-i18n="app.name-live">Stage Connect Live</span>
         </div>
-        <h1>Join a Stage</h1>
-        <p>Enter the stage slug or scan the QR code from your presenter.</p>
-        <input id="slug-input" placeholder="stage-slug" autocomplete="off" spellcheck="false" />
-        <button onclick="go()">Join Stage</button>
+        <h1 data-i18n="join.title">Join a Stage</h1>
+        <p data-i18n="join.intro">Enter the stage slug or scan the QR code from your presenter.</p>
+        <form id="join-form" class="join-form" novalidate>
+            <label class="sr-only" for="slug-input" data-i18n="join.label">Stage slug</label>
+            <input id="slug-input" placeholder="stage-slug" autocomplete="off" spellcheck="false" autocapitalize="none"
+                data-i18n-attr="placeholder:join.placeholder" />
+            <button type="submit" data-i18n="live.join">Join Stage</button>
+        </form>
+        <a class="join-host-link" href="https://stage.uwuapps.org" data-i18n="join.host">Hosting a talk? Make your own stage</a>
+    </main>
+
+    <!-- Theme Modal -->
+    <div class="modal-backdrop hidden" id="themeModal">
+        <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
+            <div class="modal-head">
+                <h2 id="themeModalTitle" data-i18n="theme.title">Theme</h2>
+                <button class="icon-btn small" type="button" data-close-modal="themeModal" aria-label="Close" data-i18n-attr="aria-label:common.close">
+                    <span data-icon="close"></span>
+                </button>
+            </div>
+            <p class="modal-section-label" data-i18n="theme.mode">Mode</p>
+            <div class="mode-toggle" id="modeToggle">
+                <button class="mode-btn" type="button" data-mode="light" aria-pressed="false"><span data-icon="sun"></span><span data-i18n="theme.light">Light</span></button>
+                <button class="mode-btn" type="button" data-mode="dark" aria-pressed="false"><span data-icon="moon"></span><span data-i18n="theme.dark">Dark</span></button>
+                <button class="mode-btn mode-btn-wide" type="button" data-mode="time" aria-pressed="false"><span data-icon="clock"></span><span data-i18n="theme.time">Time-based</span></button>
+            </div>
+            <p class="mode-note" id="modeNote" hidden></p>
+            <p class="modal-section-label" data-i18n="theme.brand">Brand colour</p>
+            <div class="swatch-grid" id="swatchGrid"></div>
+        </div>
     </div>
 
     <script src="/js/icons.js"></script>
@@ -85,17 +120,13 @@
     <script src="/js/sw-update.js"></script>
 
     <script>
-        function go() {
+        document.getElementById('join-form').addEventListener('submit', function (e) {
+            e.preventDefault();
             const slug = document.getElementById('slug-input').value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-')
                 .replace(/-+/g, '-').replace(/^-|-$/g, '');
             if (slug) window.location.href = '/' + slug;
-        }
-
-        document.getElementById('slug-input').addEventListener('keydown', e => {
-            if (e.key === 'Enter') go();
         });
     </script>
-
 </body>
 
 </html>

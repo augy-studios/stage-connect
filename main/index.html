@@ -41,9 +41,9 @@
     <link rel="manifest" href="/manifest.json" />
 
     <meta charset="utf-8">
-    <title>Stage Connect | UwU Apps</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Join a live interactive stage: polls, Q&A, quizzes, and more.">
+    <title data-i18n="meta.title">Stage Connect | UwU Apps</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Join a live interactive stage: polls, Q&A, quizzes, and more." data-i18n-attr="content:meta.description">
 
     <meta property="og:type" content="website">
     <meta property="og:title" content="Stage Connect | UwU Apps" />
@@ -52,7 +52,9 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/theme.css">
+    <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/css/landing.css">
     <meta name="theme-color" content="#ccffcc" />
 
     <!-- Embed Image -->
@@ -65,35 +67,42 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script defer="" src="https://use.fontawesome.com/releases/v6.5.2/js/all.js"></script>
+    <script type="module" src="/assets/i18n/boot.js"></script>
 </head>
 
-<body>
+<body data-site-key="app.name">
     <!-- Toast container -->
     <div id="toast-container" aria-live="polite"></div>
 
     <!-- Publish Modal -->
-    <div id="publish-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Publish Stage" hidden>
+    <div id="publish-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="publish-title" hidden>
         <div class="modal-box">
             <div class="modal-header">
-                <span class="modal-title">Go Live</span>
-                <button class="modal-close" id="publish-modal-close" type="button" aria-label="Close">
+                <span class="modal-title" id="publish-title" data-i18n="publish.title">Go Live</span>
+                <button class="modal-close" id="publish-modal-close" type="button" aria-label="Close" data-i18n-attr="aria-label:common.close">
                     <span data-icon="close"></span>
                 </button>
             </div>
             <div class="publish-body">
-                <p>Choose a URL slug for your live stage. Once published, your audience can join at:</p>
+                <p data-i18n="publish.intro">Choose a URL slug for your live stage. Once published, your audience can join at:</p>
                 <div class="slug-preview">
                     <span class="slug-base">live.stage.uwuapps.org/</span>
                     <input type="text" id="slug-input" class="slug-input" placeholder="your-slug" maxlength="60"
-                        autocomplete="off" spellcheck="false" />
+                        autocomplete="off" spellcheck="false" data-i18n-attr="placeholder:publish.placeholder, aria-label:publish.slug-label" />
                 </div>
-                <p class="slug-hint">Only letters, numbers, and hyphens. This slug is released when you end the session.
-                </p>
+                <div class="slug-suggest-row">
+                    <button class="btn btn-ghost btn-sm" type="button" id="slug-suggest-btn">
+                        <span data-icon="sparkles"></span>
+                        <span data-i18n="publish.suggest">Suggest a slug</span>
+                    </button>
+                    <div class="slug-suggestions" id="slug-suggestions" aria-live="polite"></div>
+                </div>
+                <p class="slug-hint" data-i18n="publish.hint">Only letters, numbers, and hyphens. This slug is released when you end the session.</p>
                 <div class="publish-actions">
-                    <button class="btn btn-secondary" id="publish-cancel">Cancel</button>
-                    <button class="btn btn-primary" id="publish-confirm">
+                    <button class="btn btn-secondary" id="publish-cancel" type="button" data-i18n="common.cancel">Cancel</button>
+                    <button class="btn btn-primary" id="publish-confirm" type="button">
                         <span data-icon="play-circle"></span>
-                        Go Live
+                        <span data-i18n="publish.confirm">Go Live</span>
                     </button>
                 </div>
             </div>
@@ -101,11 +110,11 @@
     </div>
 
     <!-- QR Code Modal -->
-    <div id="qr-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="QR Code" hidden>
+    <div id="qr-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="qr-title" hidden>
         <div class="modal-box">
             <div class="modal-header">
-                <span class="modal-title">QR Code</span>
-                <button class="modal-close" id="qr-modal-close" type="button" aria-label="Close">
+                <span class="modal-title" id="qr-title" data-i18n="qr.title">QR Code</span>
+                <button class="modal-close" id="qr-modal-close" type="button" aria-label="Close" data-i18n-attr="aria-label:common.close">
                     <span data-icon="close"></span>
                 </button>
             </div>
@@ -117,21 +126,21 @@
     </div>
 
     <!-- Delete Stage Modal -->
-    <div id="delete-stage-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Delete Stage" hidden>
+    <div id="delete-stage-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-title" hidden>
         <div class="modal-box">
             <div class="modal-header">
-                <span class="modal-title">Delete Stage</span>
-                <button class="modal-close" id="delete-stage-modal-close" type="button" aria-label="Close">
+                <span class="modal-title" id="delete-title" data-i18n="delete.title">Delete Stage</span>
+                <button class="modal-close" id="delete-stage-modal-close" type="button" aria-label="Close" data-i18n-attr="aria-label:common.close">
                     <span data-icon="close"></span>
                 </button>
             </div>
             <div class="publish-body">
-                <p>This will permanently delete this stage and all its data. This cannot be undone.</p>
+                <p data-i18n="delete.body">This will permanently delete this stage and all its data. This cannot be undone.</p>
                 <div class="publish-actions">
-                    <button class="btn btn-secondary" id="delete-stage-cancel">Cancel</button>
-                    <button class="btn btn-danger" id="delete-stage-confirm">
+                    <button class="btn btn-secondary" id="delete-stage-cancel" type="button" data-i18n="common.cancel">Cancel</button>
+                    <button class="btn btn-danger" id="delete-stage-confirm" type="button">
                         <span data-icon="trash"></span>
-                        Delete Stage
+                        <span data-i18n="delete.confirm">Delete Stage</span>
                     </button>
                 </div>
             </div>
@@ -139,21 +148,21 @@
     </div>
 
     <!-- End Session Modal -->
-    <div id="end-session-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="End Session" hidden>
+    <div id="end-session-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="end-title" hidden>
         <div class="modal-box">
             <div class="modal-header">
-                <span class="modal-title">End Session</span>
-                <button class="modal-close" id="end-session-modal-close" type="button" aria-label="Close">
+                <span class="modal-title" id="end-title" data-i18n="end.title">End Session</span>
+                <button class="modal-close" id="end-session-modal-close" type="button" aria-label="Close" data-i18n-attr="aria-label:common.close">
                     <span data-icon="close"></span>
                 </button>
             </div>
             <div class="publish-body">
-                <p>Are you sure you want to end this session? The slug will be released and your audience will lose access.</p>
+                <p data-i18n="end.body">Are you sure you want to end this session? The slug will be released and your audience will lose access.</p>
                 <div class="publish-actions">
-                    <button class="btn btn-secondary" id="end-session-cancel">Cancel</button>
-                    <button class="btn btn-danger" id="end-session-confirm">
+                    <button class="btn btn-secondary" id="end-session-cancel" type="button" data-i18n="common.cancel">Cancel</button>
+                    <button class="btn btn-danger" id="end-session-confirm" type="button">
                         <span data-icon="stop"></span>
-                        End Session
+                        <span data-i18n="end.confirm">End Session</span>
                     </button>
                 </div>
             </div>
@@ -161,45 +170,43 @@
     </div>
 
     <!-- Create Stage Modal -->
-    <div id="create-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Create Stage" hidden>
+    <div id="create-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="create-title" hidden>
         <div class="modal-box modal-box-wide">
             <div class="modal-header">
-                <span class="modal-title">New Stage</span>
-                <button class="modal-close" id="create-modal-close" type="button" aria-label="Close">
+                <span class="modal-title" id="create-title" data-i18n="create.title">New Stage</span>
+                <button class="modal-close" id="create-modal-close" type="button" aria-label="Close" data-i18n-attr="aria-label:common.close">
                     <span data-icon="close"></span>
                 </button>
             </div>
             <div class="create-body">
                 <div class="form-group">
-                    <label class="form-label" for="stage-title">Stage Title</label>
+                    <label class="form-label" for="stage-title" data-i18n="create.stage-title">Stage Title</label>
                     <input type="text" id="stage-title" class="form-input" placeholder="e.g. Company All-Hands 2025"
-                        maxlength="100" />
+                        maxlength="100" data-i18n-attr="placeholder:create.stage-title-placeholder" />
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="stage-desc">Description (optional)</label>
+                    <label class="form-label" for="stage-desc" data-i18n="create.description">Description (optional)</label>
                     <textarea id="stage-desc" class="form-input form-textarea" placeholder="What is this stage about?"
-                        maxlength="300"></textarea>
+                        maxlength="300" data-i18n-attr="placeholder:create.description-placeholder"></textarea>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Features</label>
-                    <div class="feature-checkboxes">
-                        <label class="feature-check"><input type="checkbox" value="poll" checked /> Polls</label>
-                        <label class="feature-check"><input type="checkbox" value="wordcloud" checked /> Word
-                            Cloud</label>
-                        <label class="feature-check"><input type="checkbox" value="qa" checked /> Q&amp;A</label>
-                        <label class="feature-check"><input type="checkbox" value="quiz" /> Quiz</label>
-                        <label class="feature-check"><input type="checkbox" value="survey" /> Survey</label>
-                        <label class="feature-check"><input type="checkbox" value="reaction" checked />
-                            Reactions</label>
-                        <label class="feature-check"><input type="checkbox" value="chat" /> Chat</label>
-                        <label class="feature-check"><input type="checkbox" value="comment" /> Comments</label>
+                    <span class="form-label" id="create-features-label" data-i18n="create.features">Features</span>
+                    <div class="feature-checkboxes" role="group" aria-labelledby="create-features-label">
+                        <label class="feature-check"><input type="checkbox" value="poll" checked /> <span data-icon="poll"></span><span data-i18n="feature.poll">Polls</span></label>
+                        <label class="feature-check"><input type="checkbox" value="wordcloud" checked /> <span data-icon="wordcloud"></span><span data-i18n="feature.wordcloud">Word Cloud</span></label>
+                        <label class="feature-check"><input type="checkbox" value="qa" checked /> <span data-icon="qa"></span><span data-i18n="feature.qa">Q&amp;A</span></label>
+                        <label class="feature-check"><input type="checkbox" value="quiz" /> <span data-icon="quiz"></span><span data-i18n="feature.quiz">Quiz</span></label>
+                        <label class="feature-check"><input type="checkbox" value="survey" /> <span data-icon="survey"></span><span data-i18n="feature.survey">Survey</span></label>
+                        <label class="feature-check"><input type="checkbox" value="reaction" checked /> <span data-icon="reaction"></span><span data-i18n="feature.reaction">Reactions</span></label>
+                        <label class="feature-check"><input type="checkbox" value="chat" /> <span data-icon="chat"></span><span data-i18n="feature.chat">Chat</span></label>
+                        <label class="feature-check"><input type="checkbox" value="comment" /> <span data-icon="comment"></span><span data-i18n="feature.comment">Comments</span></label>
                     </div>
                 </div>
                 <div class="publish-actions">
-                    <button class="btn btn-secondary" id="create-cancel">Cancel</button>
-                    <button class="btn btn-primary" id="create-confirm">
+                    <button class="btn btn-secondary" id="create-cancel" type="button" data-i18n="common.cancel">Cancel</button>
+                    <button class="btn btn-primary" id="create-confirm" type="button">
                         <span data-icon="plus"></span>
-                        Create Stage
+                        <span data-i18n="create.confirm">Create Stage</span>
                     </button>
                 </div>
             </div>
@@ -208,17 +215,21 @@
 
     <!-- Top bar -->
     <header class="topbar glass">
-        <div class="topbar-brand">
-            <img src="/SCL-main.png" class="brand-icon" alt="Stage Connect" />
-            <span class="brand-name">Stage Connect</span>
+        <div class="topbar-brand" role="button" tabindex="0" aria-label="Stage Connect home" data-i18n-attr="aria-label:a11y.home">
+            <img src="/SCL-main.png" class="brand-icon" alt="" />
+            <span class="brand-name" data-i18n="app.name">Stage Connect</span>
         </div>
         <div class="topbar-actions">
             <a href="https://donate.stripe.com/28o2akeAr3hv0DK6oo" target="_blank" rel="noopener noreferrer"
-                class="btn btn-ghost btn-icon" title="Buy Augy a Coffee">
+                class="btn btn-ghost btn-icon" title="Buy Augy a Coffee" data-i18n-attr="title:topbar.coffee-title, aria-label:topbar.coffee-title">
                 <span data-icon="coffee"></span>
-                <span class="btn-label">Buy me a coffee</span>
+                <span class="btn-label" data-i18n="topbar.coffee">Buy me a coffee</span>
             </a>
-            <button class="icon-btn" id="themeBtn" type="button" aria-label="Theme">
+            <div data-language-switcher data-button-class="btn btn-ghost lang-btn"></div>
+            <button class="icon-btn" id="tourBtn" type="button" hidden aria-haspopup="dialog" aria-label="Show me around" title="Show me around" data-i18n-attr="aria-label:tour.picks-title, title:tour.picks-title">
+                <span data-icon="compass"></span>
+            </button>
+            <button class="icon-btn" id="themeBtn" type="button" aria-label="Theme" title="Theme" data-i18n-attr="aria-label:theme.title, title:theme.title">
                 <span data-icon="sun"></span>
             </button>
             <div id="auth-area"></div>
@@ -228,167 +239,229 @@
     <!-- Landing / Home Page (shown when not logged in) -->
     <div id="view-landing" class="view" hidden>
 
-        <!-- Hero -->
-        <section class="landing-hero">
-            <div class="landing-hero-content">
-                <div class="landing-badge">100% Free to Use &nbsp;·&nbsp; No pricing plans</div>
-                <h1 class="landing-headline">Bring your audience <span class="landing-accent">into the conversation.</span></h1>
-                <p class="landing-sub">Create interactive stages with polls, Q&amp;A, word clouds, quizzes and more. Just scan a QR code or click a link. It's that simple.</p>
-                <div class="landing-ctas">
-                    <button class="btn btn-primary btn-lg" onclick="openGetStarted()">
-                        <span data-icon="user-plus"></span>
-                        Get Started Free
-                    </button>
-                    <a href="https://live.stage.uwuapps.org" class="btn btn-secondary btn-lg" target="_blank" rel="noopener noreferrer">
-                        Join a Stage
-                        <span data-icon="arrow-right"></span>
-                    </a>
-                </div>
+        <!-- The 3D scene (js/landing/scene.js): the stage, the phone, the
+             audience, the reactions and the shapes behind the page. Drawn
+             over anchors in the markup below, so it is decoration only. -->
+        <canvas class="home-scene" id="home-scene" aria-hidden="true"></canvas>
+        <div class="home-shapes" aria-hidden="true">
+            <span class="hs hs-circle"></span><span class="hs hs-square"></span><span class="hs hs-fan"></span>
+            <span class="hs hs-triangle"></span><span class="hs hs-circle hs-2"></span><span class="hs hs-square hs-2"></span>
+        </div>
+
+        <!-- Join bar: both reference sites open with one. -->
+        <form class="home-joinbar" id="home-joinbar" novalidate>
+            <label class="home-joinbar-label" for="home-join-input" data-i18n="home.join.prompt">Joining a stage?</label>
+            <div class="home-joinbar-field">
+                <span class="home-joinbar-base" aria-hidden="true">live.stage.uwuapps.org/</span>
+                <input type="text" id="home-join-input" maxlength="80" autocomplete="off" spellcheck="false" autocapitalize="off"
+                    placeholder="stage-code" data-i18n-attr="placeholder:home.join.placeholder" />
+                <button class="home-joinbar-go" type="submit">
+                    <span data-i18n="home.join.go">Join</span>
+                    <span data-icon="arrow-right" class="icon-directional"></span>
+                </button>
             </div>
-            <div class="landing-hero-demo" aria-hidden="true">
-                <div class="demo-card glass">
-                    <div class="demo-header">
-                        <span class="demo-stage-name">
-                            <span data-icon="stage-mini"></span>
-                            Company All-Hands
-                        </span>
-                        <span class="demo-live-badge"><span class="live-dot"></span>LIVE</span>
+            <button class="home-joinbar-close" type="button" id="home-join-close" aria-label="Hide this bar" data-i18n-attr="aria-label:home.join.close, title:home.join.close">
+                <span data-icon="close"></span>
+            </button>
+        </form>
+
+        <main class="home">
+
+            <!-- 1. Centred hero over the 3D stage. -->
+            <section class="home-hero home-chapter" id="home-hello" aria-labelledby="home-title">
+                <div class="home-hero-copy">
+                    <span class="home-badge" data-i18n="landing.badge">100% Free to Use · No pricing plans</span>
+                    <h1 class="home-title" id="home-title">Give your audience a voice with live <span class="home-pill">reactions</span></h1>
+                    <p class="home-sub" data-i18n="landing.sub">Create interactive stages with polls, Q&amp;A, word clouds, quizzes and more. Just scan a QR code or click a link. It's that simple.</p>
+                    <div class="landing-ctas">
+                        <button class="btn btn-primary btn-lg" type="button" onclick="openGetStarted()">
+                            <span data-icon="user-plus"></span>
+                            <span data-i18n="landing.cta-start">Get Started Free</span>
+                        </button>
+                        <a href="https://live.stage.uwuapps.org" class="btn btn-secondary btn-lg" target="_blank" rel="noopener noreferrer">
+                            <span data-i18n="landing.cta-join">Join a Stage</span>
+                            <span data-icon="arrow-right" class="icon-directional"></span>
+                        </a>
                     </div>
-                    <div class="demo-tabs">
-                        <span class="demo-tab active">Polls</span>
-                        <span class="demo-tab">Q&amp;A</span>
-                        <span class="demo-tab">Reactions</span>
+                </div>
+                <div class="home-stage" id="home-stage" aria-hidden="true">
+                    <!-- Shown when the 3D scene is off (reduced motion, no WebGL). -->
+                    <div class="home-stage-fallback" id="home-stage-fallback"></div>
+                </div>
+            </section>
+
+            <div class="home-strip" aria-hidden="true">
+                <div class="home-strip-track" id="home-strip-track"></div>
+            </div>
+
+            <!-- 2. Split live demo. -->
+            <section class="home-try home-chapter home-band-soft" id="home-try" aria-labelledby="home-try-title">
+                <div class="home-inner">
+                    <div class="home-head">
+                        <h2 class="home-h2" id="home-try-title"><span data-i18n="home.try.title">Every voice,</span> <span class="home-accent" data-i18n="home.try.accent">on stage.</span></h2>
+                        <p class="home-lede" data-i18n="home.try.sub">Pick an activity and watch a live session play out, from your audience's phones to your big screen. Tap the phone to join in.</p>
                     </div>
-                    <p class="demo-question">What's your top priority this quarter?</p>
-                    <div class="demo-bars">
-                        <div class="demo-bar-item">
-                            <span class="demo-bar-label">Product</span>
-                            <div class="demo-bar-wrap"><div class="demo-bar" style="width:62%"></div></div>
-                            <span class="demo-bar-pct">62%</span>
+                    <div class="home-try-grid">
+                        <ul class="home-try-cards" id="home-try-cards" role="tablist" aria-label="Activities" data-i18n-attr="aria-label:home.try.list">
+                            <li><button class="try-card" type="button" role="tab" data-scene="poll"><span class="try-card-icon" data-icon="poll"></span><span class="try-card-text"><span class="try-card-name" data-i18n="feature.poll">Polls</span><span class="try-card-desc" data-i18n="home.try.poll">Ask, and watch the bars race.</span></span></button></li>
+                            <li><button class="try-card" type="button" role="tab" data-scene="wordcloud"><span class="try-card-icon" data-icon="wordcloud"></span><span class="try-card-text"><span class="try-card-name" data-i18n="feature.wordcloud">Word Cloud</span><span class="try-card-desc" data-i18n="home.try.wordcloud">One word each, one big picture.</span></span></button></li>
+                            <li><button class="try-card" type="button" role="tab" data-scene="qa"><span class="try-card-icon" data-icon="qa"></span><span class="try-card-text"><span class="try-card-name" data-i18n="feature.qa">Q&amp;A</span><span class="try-card-desc" data-i18n="home.try.qa">The best questions rise to the top.</span></span></button></li>
+                            <li><button class="try-card" type="button" role="tab" data-scene="quiz"><span class="try-card-icon" data-icon="quiz"></span><span class="try-card-text"><span class="try-card-name" data-i18n="feature.quiz">Quiz</span><span class="try-card-desc" data-i18n="home.try.quiz">Beat the clock, top the board.</span></span></button></li>
+                            <li><button class="try-card" type="button" role="tab" data-scene="reaction"><span class="try-card-icon" data-icon="reaction"></span><span class="try-card-text"><span class="try-card-name" data-i18n="feature.reaction">Reactions</span><span class="try-card-desc" data-i18n="home.try.reaction">Hearts, fire and thousands more icons.</span></span></button></li>
+                        </ul>
+                        <div class="home-try-devices" id="home-try-devices" role="tabpanel">
+                            <span class="device-note device-note-screen" aria-hidden="true"><span data-i18n="home.try.your-screen">Your screen</span><svg viewBox="0 0 60 40" class="device-arrow"><path d="M4 6c18 0 34 8 40 28m0 0l-8-6m8 6l4-9"/></svg></span>
+                            <div class="device-screen" id="try-screen"></div>
+                            <div class="device-phone" id="try-phone"></div>
+                            <span class="device-note device-note-phone" aria-hidden="true"><svg viewBox="0 0 60 40" class="device-arrow"><path d="M56 34C40 34 24 26 18 6m0 0l-5 8m5-8l7 6"/></svg><span data-i18n="home.try.their-phone">Your audience's phone</span></span>
                         </div>
-                        <div class="demo-bar-item">
-                            <span class="demo-bar-label">Design</span>
-                            <div class="demo-bar-wrap"><div class="demo-bar" style="width:45%"></div></div>
-                            <span class="demo-bar-pct">45%</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Feature accordion with a matching screen. -->
+            <section class="home-features home-chapter" id="home-features" aria-labelledby="home-features-title">
+                <div class="home-inner">
+                    <div class="home-head">
+                        <h2 class="home-h2" id="home-features-title"><span data-i18n="home.features.title">Everything you need to</span> <span class="home-accent" data-i18n="home.features.accent">engage your audience.</span></h2>
+                        <p class="home-lede" data-i18n="landing.features-sub">Choose the features that fit your session and enable them in one click.</p>
+                    </div>
+                    <div class="home-acc-grid">
+                        <div class="home-acc" id="home-acc">
+                            <div class="acc-item" data-scene="qa"><h3><button class="acc-btn" type="button" aria-expanded="false"><span data-icon="qa"></span><span data-i18n="feature.qa">Q&amp;A</span><span class="acc-chev" data-icon="chevron-down"></span></button></h3><div class="acc-panel" role="region"><p data-i18n="landing.f-qa">Let the audience submit and upvote questions, and surface the best ones first.</p></div></div>
+                            <div class="acc-item" data-scene="poll"><h3><button class="acc-btn" type="button" aria-expanded="false"><span data-icon="poll"></span><span data-i18n="feature.poll">Polls</span><span class="acc-chev" data-icon="chevron-down"></span></button></h3><div class="acc-panel" role="region"><p data-i18n="landing.f-poll">Ask questions and watch real-time results roll in with live bar charts.</p></div></div>
+                            <div class="acc-item" data-scene="wordcloud"><h3><button class="acc-btn" type="button" aria-expanded="false"><span data-icon="wordcloud"></span><span data-i18n="feature.wordcloud">Word Cloud</span><span class="acc-chev" data-icon="chevron-down"></span></button></h3><div class="acc-panel" role="region"><p data-i18n="landing.f-wordcloud">Collect one-word answers and watch ideas emerge as a live word cloud.</p></div></div>
+                            <div class="acc-item" data-scene="quiz"><h3><button class="acc-btn" type="button" aria-expanded="false"><span data-icon="quiz"></span><span data-i18n="feature.quiz">Quiz</span><span class="acc-chev" data-icon="chevron-down"></span></button></h3><div class="acc-panel" role="region"><p data-i18n="landing.f-quiz">Run timed quiz rounds with correct answers and leaderboard-style energy.</p></div></div>
+                            <div class="acc-item" data-scene="survey"><h3><button class="acc-btn" type="button" aria-expanded="false"><span data-icon="survey"></span><span data-i18n="feature.survey">Survey</span><span class="acc-chev" data-icon="chevron-down"></span></button></h3><div class="acc-panel" role="region"><p data-i18n="landing.f-survey">Collect structured feedback with text, choice, and rating questions.</p></div></div>
+                            <div class="acc-item" data-scene="reaction"><h3><button class="acc-btn" type="button" aria-expanded="false"><span data-icon="reaction"></span><span data-i18n="feature.reaction">Reactions</span><span class="acc-chev" data-icon="chevron-down"></span></button></h3><div class="acc-panel" role="region"><p data-i18n="landing.f-reaction">Pick from thousands of icons, or let the crowd add their own, and watch reactions flood in.</p></div></div>
+                            <div class="acc-item" data-scene="chat"><h3><button class="acc-btn" type="button" aria-expanded="false"><span data-icon="chat"></span><span data-i18n="feature.chat">Chat</span><span class="acc-chev" data-icon="chevron-down"></span></button></h3><div class="acc-panel" role="region"><p data-i18n="landing.f-chat">Open a live chat channel for real-time audience conversation.</p></div></div>
+                            <div class="acc-item" data-scene="comment"><h3><button class="acc-btn" type="button" aria-expanded="false"><span data-icon="comment"></span><span data-i18n="feature.comment">Comments</span><span class="acc-chev" data-icon="chevron-down"></span></button></h3><div class="acc-panel" role="region"><p data-i18n="landing.f-comment">Let the audience post, upvote, and engage with pinned highlights.</p></div></div>
                         </div>
-                        <div class="demo-bar-item">
-                            <span class="demo-bar-label">Growth</span>
-                            <div class="demo-bar-wrap"><div class="demo-bar" style="width:28%"></div></div>
-                            <span class="demo-bar-pct">28%</span>
+                        <div class="home-acc-stage liquid" aria-hidden="true">
+                            <div class="device-screen" id="acc-screen"></div>
                         </div>
                     </div>
-                    <div class="demo-reactions">
-                        <span class="demo-reaction"><span data-icon="heart"></span>621</span>
-                        <span class="demo-reaction"><span data-icon="fire"></span>67</span>
-                        <span class="demo-reaction"><span data-icon="clap"></span>42</span>
-                        <span class="demo-reaction"><span data-icon="wow"></span>69</span>
-                    </div>
-                    <p class="demo-voters">128 responses</p>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Features -->
-        <section class="landing-features">
-            <div class="landing-section-inner">
-                <h2 class="landing-section-title">Everything you need to engage your audience</h2>
-                <p class="landing-section-sub">Choose the features that fit your session and enable them in one click.</p>
-                <div class="features-grid">
-                    <div class="feature-card glass">
-                        <div class="feature-card-icon"><span data-icon="poll"></span></div>
-                        <p class="feature-card-name">Polls</p>
-                        <p class="feature-card-desc">Ask questions and watch real-time results roll in with live bar charts.</p>
+            <!-- 4. Presenter and audience, step by step. -->
+            <section class="home-ways home-chapter home-band-soft" id="home-ways" aria-labelledby="home-ways-title">
+                <div class="home-inner">
+                    <div class="home-head">
+                        <h2 class="home-h2" id="home-ways-title"><span data-i18n="home.ways.title">Made for both sides</span> <span class="home-accent" data-i18n="home.ways.accent">of the stage.</span></h2>
                     </div>
-                    <div class="feature-card glass">
-                        <div class="feature-card-icon"><span data-icon="wordcloud"></span></div>
-                        <p class="feature-card-name">Word Cloud</p>
-                        <p class="feature-card-desc">Collect one-word answers and watch ideas emerge as a live word cloud.</p>
+                    <div class="ways-tabs" role="tablist" aria-label="How it works" data-i18n-attr="aria-label:landing.steps-title">
+                        <button class="ways-tab" type="button" role="tab" id="ways-tab-presenter" data-side="presenter" aria-selected="true"><span data-icon="play-circle"></span><span data-i18n="home.ways.presenter">For presenters</span></button>
+                        <button class="ways-tab" type="button" role="tab" id="ways-tab-audience" data-side="audience" aria-selected="false"><span data-icon="users"></span><span data-i18n="home.ways.audience">For the audience</span></button>
                     </div>
-                    <div class="feature-card glass">
-                        <div class="feature-card-icon"><span data-icon="message-square"></span></div>
-                        <p class="feature-card-name">Q&amp;A</p>
-                        <p class="feature-card-desc">Let the audience submit and upvote questions, and surface the best ones first.</p>
-                    </div>
-                    <div class="feature-card glass">
-                        <div class="feature-card-icon"><span data-icon="award"></span></div>
-                        <p class="feature-card-name">Quiz</p>
-                        <p class="feature-card-desc">Run timed quiz rounds with correct answers and leaderboard-style energy.</p>
-                    </div>
-                    <div class="feature-card glass">
-                        <div class="feature-card-icon"><span data-icon="survey"></span></div>
-                        <p class="feature-card-name">Survey</p>
-                        <p class="feature-card-desc">Collect structured feedback with text, choice, and rating questions.</p>
-                    </div>
-                    <div class="feature-card glass">
-                        <div class="feature-card-icon"><span data-icon="heart"></span></div>
-                        <p class="feature-card-name">Reactions</p>
-                        <p class="feature-card-desc">Heart, fire, clap, wow! See live reactions flood in from the crowd.</p>
-                    </div>
-                    <div class="feature-card glass">
-                        <div class="feature-card-icon"><span data-icon="chat-lines"></span></div>
-                        <p class="feature-card-name">Chat</p>
-                        <p class="feature-card-desc">Open a live chat channel for real-time audience conversation.</p>
-                    </div>
-                    <div class="feature-card glass">
-                        <div class="feature-card-icon"><span data-icon="comment"></span></div>
-                        <p class="feature-card-name">Comments</p>
-                        <p class="feature-card-desc">Let the audience post, upvote, and engage with pinned highlights.</p>
+                    <div class="ways-grid" role="tabpanel" id="ways-panel" aria-labelledby="ways-tab-presenter">
+                        <div class="ways-steps">
+                            <ol class="ways-list" data-side="presenter">
+                                <li class="ways-step"><button type="button" class="ways-step-btn"><span class="ways-num">01</span><span class="ways-text"><span class="ways-title" data-i18n="landing.step1-title">Create a Stage</span><span class="ways-desc" data-i18n="landing.step1-desc">Name your session, pick the features you want, and set up your content in minutes.</span></span></button></li>
+                                <li class="ways-step"><button type="button" class="ways-step-btn"><span class="ways-num">02</span><span class="ways-text"><span class="ways-title" data-i18n="landing.step2-title">Go Live</span><span class="ways-desc" data-i18n="landing.step2-desc">Hit "Go Live", share the link or QR code, and your audience can join instantly, no app needed.</span></span></button></li>
+                                <li class="ways-step"><button type="button" class="ways-step-btn"><span class="ways-num">03</span><span class="ways-text"><span class="ways-title" data-i18n="landing.step3-title">Engage Together</span><span class="ways-desc" data-i18n="landing.step3-desc">Watch responses come in live. Control the pace from your laptop or your phone, and see your audience light up.</span></span></button></li>
+                            </ol>
+                            <ol class="ways-list" data-side="audience" hidden>
+                                <li class="ways-step"><button type="button" class="ways-step-btn"><span class="ways-num">01</span><span class="ways-text"><span class="ways-title" data-i18n="home.ways.a1-title">Scan or tap</span><span class="ways-desc" data-i18n="home.ways.a1-desc">Point your camera at the QR code or open the link. No app, no account.</span></span></button></li>
+                                <li class="ways-step"><button type="button" class="ways-step-btn"><span class="ways-num">02</span><span class="ways-text"><span class="ways-title" data-i18n="home.ways.a2-title">Say who you are</span><span class="ways-desc" data-i18n="home.ways.a2-desc">Add a name, or stay anonymous. It's up to you.</span></span></button></li>
+                                <li class="ways-step"><button type="button" class="ways-step-btn"><span class="ways-num">03</span><span class="ways-text"><span class="ways-title" data-i18n="home.ways.a3-title">Join in</span><span class="ways-desc" data-i18n="home.ways.a3-desc">Vote, ask, answer and react, and see it all land on the big screen.</span></span></button></li>
+                            </ol>
+                            <div class="ways-controls">
+                                <button class="round-btn" type="button" id="ways-play" aria-label="Pause" data-i18n-attr="aria-label:home.ways.pause, title:home.ways.pause"><span data-icon="pause"></span></button>
+                                <button class="round-btn" type="button" id="ways-prev" aria-label="Previous step" data-i18n-attr="aria-label:home.ways.prev, title:home.ways.prev"><span data-icon="arrow-left" class="icon-directional"></span></button>
+                                <button class="round-btn" type="button" id="ways-next" aria-label="Next step" data-i18n-attr="aria-label:home.ways.next, title:home.ways.next"><span data-icon="arrow-right" class="icon-directional"></span></button>
+                            </div>
+                        </div>
+                        <div class="ways-visual liquid" id="ways-visual" aria-hidden="true"></div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- How it works -->
-        <section class="landing-steps">
-            <div class="landing-section-inner">
-                <h2 class="landing-section-title">How it works</h2>
-                <p class="landing-section-sub">Three steps from sign-up to your first live stage.</p>
-                <div class="steps-row">
-                    <div class="step">
-                        <div class="step-number">01</div>
-                        <h3 class="step-title">Create a Stage</h3>
-                        <p class="step-desc">Name your session, pick the features you want, and set up your content in minutes.</p>
+            <!-- 5. Use cases, on a full-width colour band. -->
+            <section class="home-uses home-chapter" id="home-uses" aria-labelledby="home-uses-title">
+                <div class="home-inner">
+                    <div class="home-head home-head-band">
+                        <h2 class="home-h2" id="home-uses-title" data-i18n="home.uses.title">Where will you use Stage Connect?</h2>
+                        <span class="home-rule" aria-hidden="true"></span>
+                        <p class="home-lede" data-i18n="home.uses.sub">From classrooms to conventions: anywhere people gather and have something to say.</p>
                     </div>
-                    <div class="step-arrow" aria-hidden="true">
-                        <span data-icon="arrow-right"></span>
-                    </div>
-                    <div class="step">
-                        <div class="step-number">02</div>
-                        <h3 class="step-title">Go Live</h3>
-                        <p class="step-desc">Hit "Go Live", share the link or QR code, and your audience can join instantly, no app needed.</p>
-                    </div>
-                    <div class="step-arrow" aria-hidden="true">
-                        <span data-icon="arrow-right"></span>
-                    </div>
-                    <div class="step">
-                        <div class="step-number">03</div>
-                        <h3 class="step-title">Engage Together</h3>
-                        <p class="step-desc">Watch responses come in live. Control the pace, pin highlights, and see your audience light up.</p>
+                    <ul class="uses-track" id="uses-track">
+                        <li class="use-card"><div class="use-art" data-art="classroom"></div><h3 data-i18n="home.uses.classroom">Classrooms</h3><p data-i18n="home.uses.classroom-desc">Check understanding in seconds and give quieter students a voice.</p></li>
+                        <li class="use-card"><div class="use-art" data-art="townhall"></div><h3 data-i18n="home.uses.townhall">Town halls</h3><p data-i18n="home.uses.townhall-desc">Let everyone ask the hard questions, and answer the ones that matter most.</p></li>
+                        <li class="use-card"><div class="use-art" data-art="conference"></div><h3 data-i18n="home.uses.conference">Conferences</h3><p data-i18n="home.uses.conference-desc">Run Q&amp;A for every talk and keep the buzz going between sessions.</p></li>
+                        <li class="use-card"><div class="use-art" data-art="workshop"></div><h3 data-i18n="home.uses.workshop">Workshops</h3><p data-i18n="home.uses.workshop-desc">Gather ideas in a word cloud, then decide together with a quick poll.</p></li>
+                        <li class="use-card"><div class="use-art" data-art="meetup"></div><h3 data-i18n="home.uses.meetup">Community meetups</h3><p data-i18n="home.uses.meetup-desc">Break the ice with a quiz and get newcomers talking from the first minute.</p></li>
+                        <li class="use-card"><div class="use-art" data-art="party"></div><h3 data-i18n="home.uses.party">Celebrations</h3><p data-i18n="home.uses.party-desc">Trivia for the guests, reactions for the speeches and a wall of wishes for the hosts.</p></li>
+                    </ul>
+                    <div class="uses-arrows">
+                        <button class="round-btn round-btn-band" type="button" id="uses-prev" aria-label="Previous" data-i18n-attr="aria-label:home.uses.prev, title:home.uses.prev"><span data-icon="arrow-left" class="icon-directional"></span></button>
+                        <button class="round-btn round-btn-band" type="button" id="uses-next" aria-label="Next" data-i18n-attr="aria-label:home.uses.next, title:home.uses.next"><span data-icon="arrow-right" class="icon-directional"></span></button>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        <!-- Final CTA -->
-        <section class="landing-cta-section">
-            <div class="landing-section-inner">
-                <h2 class="landing-cta-heading">Ready to try it?</h2>
-                <p class="landing-cta-sub">Create your first stage for free now!</p>
-                <div class="landing-cta-btns">
-                    <button class="btn btn-primary btn-lg" onclick="openGetStarted()">
-                        <span data-icon="user-plus"></span>
-                        Create Free Account
-                    </button>
-                    <button class="btn btn-secondary btn-lg" onclick="openSignIn()">Already have an account? Sign in</button>
+            <!-- 6. Call to action: a dark card and a list of links. -->
+            <section class="home-start home-chapter" id="home-start" aria-labelledby="home-start-title">
+                <div class="home-inner home-start-grid">
+                    <div class="start-card">
+                        <h2 class="start-title" id="home-start-title"><span data-i18n="home.cta.title">Bring your next session</span> <span class="start-accent" data-i18n="home.cta.accent">to life.</span></h2>
+                        <p data-i18n="landing.cta-sub">Create your first stage for free now!</p>
+                        <button class="btn start-btn" type="button" onclick="openGetStarted()">
+                            <span data-icon="user-plus"></span>
+                            <span data-i18n="landing.cta-create">Create Free Account</span>
+                        </button>
+                    </div>
+                    <ul class="start-links">
+                        <li><a class="start-link" href="https://live.stage.uwuapps.org" target="_blank" rel="noopener noreferrer"><span data-i18n="landing.cta-join">Join a Stage</span><span class="start-link-arrow"><span data-icon="arrow-right" class="icon-directional"></span></span></a></li>
+                        <li><button class="start-link" type="button" onclick="openSignIn()"><span data-i18n="landing.cta-signin">Already have an account? Sign in</span><span class="start-link-arrow"><span data-icon="arrow-right" class="icon-directional"></span></span></button></li>
+                    </ul>
                 </div>
-            </div>
-        </section>
+            </section>
+        </main>
 
-        <!-- Footer -->
-        <footer class="landing-footer">
-            <p>Made with <span class="footer-heart" data-icon="heart-filled"></span> by Augy &nbsp;·&nbsp; <a href="https://live.stage.uwuapps.org" target="_blank" rel="noopener noreferrer">Join a Stage</a></p>
+        <footer class="home-footer">
+            <div class="home-inner">
+                <div class="home-footer-cols">
+                    <div>
+                        <h2 class="home-footer-head" data-i18n="home.footer.features">Features</h2>
+                        <ul>
+                            <li><span data-i18n="feature.poll">Polls</span></li>
+                            <li><span data-i18n="feature.wordcloud">Word Cloud</span></li>
+                            <li><span data-i18n="feature.qa">Q&amp;A</span></li>
+                            <li><span data-i18n="feature.quiz">Quiz</span></li>
+                            <li><span data-i18n="feature.survey">Survey</span></li>
+                            <li><span data-i18n="feature.reaction">Reactions</span></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h2 class="home-footer-head" data-i18n="home.footer.more">More</h2>
+                        <ul>
+                            <li><a href="https://live.stage.uwuapps.org" target="_blank" rel="noopener noreferrer" data-i18n="landing.cta-join">Join a Stage</a></li>
+                            <li><a href="/credits" data-i18n="credits.link">Icon credits</a></li>
+                            <li><a href="https://donate.stripe.com/28o2akeAr3hv0DK6oo" target="_blank" rel="noopener noreferrer" data-i18n="topbar.coffee">Buy me a coffee</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h2 class="home-footer-head" data-i18n="home.footer.language">Choose your language</h2>
+                        <div data-language-switcher data-button-class="btn btn-secondary lang-btn"></div>
+                    </div>
+                </div>
+                <p class="home-wordmark" aria-hidden="true" data-i18n="app.name">Stage Connect</p>
+                <p class="home-footer-made"><span data-i18n="landing.footer-made">Made with love by Augy</span> <span class="footer-heart" data-icon="heart-filled"></span></p>
+            </div>
         </footer>
 
+        <!-- The page's scroll bar: one dot per chapter (js/landing/home.js). -->
+        <nav class="home-dots" aria-label="Sections" data-i18n-attr="aria-label:home.dots.label">
+            <ol>
+                <li><a href="#home-hello"><span class="dot" aria-hidden="true"><span data-icon="check"></span></span><span class="dot-label" data-i18n="home.dots.hello">Welcome</span></a></li>
+                <li><a href="#home-try"><span class="dot" aria-hidden="true"><span data-icon="check"></span></span><span class="dot-label" data-i18n="home.dots.try">Try it</span></a></li>
+                <li><a href="#home-features"><span class="dot" aria-hidden="true"><span data-icon="check"></span></span><span class="dot-label" data-i18n="home.dots.features">Features</span></a></li>
+                <li><a href="#home-ways"><span class="dot" aria-hidden="true"><span data-icon="check"></span></span><span class="dot-label" data-i18n="landing.steps-title">How it works</span></a></li>
+                <li><a href="#home-uses"><span class="dot" aria-hidden="true"><span data-icon="check"></span></span><span class="dot-label" data-i18n="home.dots.uses">Use cases</span></a></li>
+                <li><a href="#home-start"><span class="dot" aria-hidden="true"><span data-icon="check"></span></span><span class="dot-label" data-i18n="home.dots.start">Get started</span></a></li>
+            </ol>
+        </nav>
     </div>
 
     <!-- Auth views -->
@@ -396,54 +469,54 @@
         <div class="auth-container">
             <div class="auth-card glass">
                 <div class="auth-logo">
-                    <img src="/SCL-main.png" width="48" height="48" alt="Stage Connect" />
-                    <h1 class="auth-title">Stage Connect</h1>
-                    <p class="auth-sub">Interactive presentations, live.</p>
+                    <img src="/SCL-main.png" width="48" height="48" alt="" />
+                    <h1 class="auth-title" data-i18n="app.name">Stage Connect</h1>
+                    <p class="auth-sub" data-i18n="auth.sub">Interactive presentations, live.</p>
                 </div>
-                <div class="auth-tabs">
-                    <button class="auth-tab active" data-tab="login">Sign In</button>
-                    <button class="auth-tab" data-tab="register">Register</button>
+                <div class="auth-tabs" role="tablist">
+                    <button class="auth-tab active" data-tab="login" type="button" role="tab" data-i18n="auth.signin">Sign In</button>
+                    <button class="auth-tab" data-tab="register" type="button" role="tab" data-i18n="auth.register">Register</button>
                 </div>
                 <form id="login-form" class="auth-form" novalidate>
                     <div class="form-group">
-                        <label class="form-label" for="login-username">Username</label>
+                        <label class="form-label" for="login-username" data-i18n="auth.username">Username</label>
                         <input type="text" id="login-username" class="form-input" placeholder="username" required
-                            autocomplete="username" />
+                            autocomplete="username" data-i18n-attr="placeholder:auth.username-placeholder" />
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="login-password">Password</label>
+                        <label class="form-label" for="login-password" data-i18n="auth.password">Password</label>
                         <input type="password" id="login-password" class="form-input" placeholder="••••••••" required
                             autocomplete="current-password" />
                     </div>
-                    <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+                    <button type="submit" class="btn btn-primary btn-full" data-i18n="auth.signin">Sign In</button>
                 </form>
                 <form id="register-form" class="auth-form" novalidate hidden>
                     <div class="form-group">
-                        <label class="form-label" for="reg-display">Display Name</label>
+                        <label class="form-label" for="reg-display" data-i18n="auth.display-name">Display Name</label>
                         <input type="text" id="reg-display" class="form-input" placeholder="Your Name" required
-                            maxlength="60" />
+                            maxlength="60" data-i18n-attr="placeholder:auth.display-name-placeholder" />
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="reg-username">Username</label>
+                        <label class="form-label" for="reg-username" data-i18n="auth.username">Username</label>
                         <input type="text" id="reg-username" class="form-input" placeholder="username" required
-                            maxlength="30" autocomplete="username" />
+                            maxlength="30" autocomplete="username" data-i18n-attr="placeholder:auth.username-placeholder" />
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="reg-email">Email</label>
+                        <label class="form-label" for="reg-email" data-i18n="auth.email">Email</label>
                         <input type="email" id="reg-email" class="form-input" placeholder="you@example.com" required
                             autocomplete="email" />
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="reg-password">Password</label>
+                        <label class="form-label" for="reg-password" data-i18n="auth.password">Password</label>
                         <input type="password" id="reg-password" class="form-input" placeholder="Min. 8 characters"
-                            required minlength="8" autocomplete="new-password" />
+                            required minlength="8" autocomplete="new-password" data-i18n-attr="placeholder:auth.password-placeholder" />
                     </div>
-                    <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+                    <button type="submit" class="btn btn-primary btn-full" data-i18n="auth.create">Create Account</button>
                 </form>
                 <div class="auth-back">
-                    <button class="btn btn-ghost btn-sm" onclick="showView('landing')">
-                        <span data-icon="chevron-left"></span>
-                        Back to home
+                    <button class="btn btn-ghost btn-sm" type="button" onclick="showView('landing')">
+                        <span data-icon="chevron-left" class="icon-directional"></span>
+                        <span data-i18n="auth.back">Back to home</span>
                     </button>
                 </div>
             </div>
@@ -455,22 +528,22 @@
         <main class="dashboard">
             <div class="dashboard-header">
                 <div>
-                    <h2 class="dashboard-title">My Stages</h2>
+                    <h2 class="dashboard-title" data-i18n="dash.title">My Stages</h2>
                     <p class="dashboard-sub" id="welcome-msg"></p>
                 </div>
-                <button class="btn btn-primary" id="new-stage-btn">
+                <button class="btn btn-primary" id="new-stage-btn" type="button">
                     <span data-icon="plus"></span>
-                    New Stage
+                    <span data-i18n="dash.new">New Stage</span>
                 </button>
             </div>
 
             <div id="stages-grid" class="stages-grid">
                 <div class="stages-empty" id="stages-empty" hidden>
                     <span data-icon="stage-empty"></span>
-                    <p>No stages yet. Create your first one!</p>
-                    <button class="btn btn-primary" id="empty-new-btn">
+                    <p data-i18n="dash.empty">No stages yet. Create your first one!</p>
+                    <button class="btn btn-primary" id="empty-new-btn" type="button">
                         <span data-icon="plus"></span>
-                        Create Stage
+                        <span data-i18n="create.confirm">Create Stage</span>
                     </button>
                 </div>
             </div>
@@ -481,43 +554,50 @@
     <div id="view-editor" class="view" hidden>
         <div class="editor-layout">
             <aside class="editor-sidebar glass">
-                <button class="btn btn-ghost btn-sm" id="back-to-dash">
-                    <span data-icon="chevron-left"></span>
-                    Dashboard
+                <button class="btn btn-ghost btn-sm" id="back-to-dash" type="button">
+                    <span data-icon="chevron-left" class="icon-directional"></span>
+                    <span data-i18n="editor.back">Dashboard</span>
                 </button>
                 <div class="sidebar-stage-info">
                     <h3 id="editor-stage-title"></h3>
                     <span class="stage-status" id="editor-stage-status"></span>
                 </div>
-                <nav class="sidebar-nav" id="sidebar-nav">
+                <nav class="sidebar-nav" id="sidebar-nav" aria-label="Features" data-i18n-attr="aria-label:editor.features">
                     <!-- populated by JS based on features -->
                 </nav>
                 <div class="sidebar-footer">
-                    <button class="btn btn-primary btn-full" id="go-live-btn" hidden>
+                    <button class="btn btn-primary btn-full" id="go-live-btn" type="button" hidden>
                         <span data-icon="play-circle"></span>
-                        Go Live
+                        <span data-i18n="publish.confirm">Go Live</span>
                     </button>
-                    <button class="btn btn-danger btn-full" id="end-live-btn" hidden>
+                    <button class="btn btn-danger btn-full" id="end-live-btn" type="button" hidden>
                         <span data-icon="stop"></span>
-                        End Session
+                        <span data-i18n="end.confirm">End Session</span>
                     </button>
-                    <button class="btn btn-danger btn-full" id="delete-stage-btn">
-                        <span data-icon="trash"></span>
-                        Delete Stage
+                    <button class="btn btn-secondary btn-full" id="remote-btn" type="button" aria-haspopup="dialog">
+                        <span data-icon="smartphone"></span>
+                        <span data-i18n="remote.button">Phone remote</span>
+                        <span class="remote-dot" id="remote-dot" hidden></span>
                     </button>
                     <div class="live-link-box" id="live-link-box" hidden>
-                        <p class="live-link-label">Live at:</p>
+                        <p class="live-link-label" data-i18n="editor.live-at">Live at:</p>
                         <a id="live-link-url" class="live-link-url" href="#" target="_blank"
                             rel="noopener noreferrer"></a>
-                        <button class="btn btn-ghost btn-sm" id="copy-link-btn">
-                            <span data-icon="copy"></span>
-                            Copy Link
-                        </button>
-                        <button class="btn btn-ghost btn-sm" id="qr-code-btn" title="Show QR Code">
-                            <span data-icon="qr"></span>
-                            QR Code
-                        </button>
+                        <div class="live-link-actions">
+                            <button class="btn btn-ghost btn-sm" id="copy-link-btn" type="button">
+                                <span data-icon="copy"></span>
+                                <span data-i18n="editor.copy">Copy Link</span>
+                            </button>
+                            <button class="btn btn-ghost btn-sm" id="qr-code-btn" type="button">
+                                <span data-icon="qr"></span>
+                                <span data-i18n="qr.title">QR Code</span>
+                            </button>
+                        </div>
                     </div>
+                    <button class="btn btn-ghost btn-full btn-danger-ghost" id="delete-stage-btn" type="button">
+                        <span data-icon="trash"></span>
+                        <span data-i18n="delete.title">Delete Stage</span>
+                    </button>
                 </div>
             </aside>
 
@@ -534,34 +614,85 @@
         </div>
     </div>
 
+    <!-- Phone remote (docs/STUN-p2p-spec.md) -->
+    <div class="modal-backdrop hidden" id="remoteModal">
+        <div class="modal glass remote-modal" role="dialog" aria-modal="true" aria-labelledby="remoteModalTitle">
+            <div class="modal-head">
+                <h2 id="remoteModalTitle" data-i18n="remote.title">Phone remote</h2>
+                <button class="icon-btn small" type="button" data-close-modal="remoteModal" aria-label="Close" data-i18n-attr="aria-label:common.close">
+                    <span data-icon="close"></span>
+                </button>
+            </div>
+            <p class="remote-intro" data-i18n="remote.intro">Scan this with your phone to switch panels and open or close polls, quizzes and surveys from your pocket.</p>
+            <div class="remote-qr" id="remote-qr"></div>
+            <p class="remote-code" id="remote-code" aria-live="polite"></p>
+            <a class="remote-link" id="remote-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+            <p class="remote-status" id="remote-status" role="status"></p>
+            <div class="remote-request" id="remote-request" hidden>
+                <p data-i18n="remote.request">A phone wants to control this stage. Allow it?</p>
+                <div class="publish-actions">
+                    <button class="btn btn-secondary btn-sm" type="button" id="remote-deny" data-i18n="remote.deny">Not this one</button>
+                    <button class="btn btn-primary btn-sm" type="button" id="remote-allow" data-i18n="remote.allow">Allow</button>
+                </div>
+            </div>
+            <p class="remote-note" data-i18n="remote.network-note">Both devices need to be on the same wifi, or the phone's hotspot. Nothing goes through our servers.</p>
+            <div class="publish-actions">
+                <button class="btn btn-ghost btn-sm" type="button" id="remote-new-code">
+                    <span data-icon="refresh"></span>
+                    <span data-i18n="remote.new-code">New code</span>
+                </button>
+                <button class="btn btn-secondary btn-sm" type="button" id="remote-stop" data-i18n="remote.stop">Stop</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Show me around (docs/page-tour-spec.md) -->
+    <div class="modal-backdrop hidden" id="tourModal">
+        <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="tourModalTitle">
+            <div class="modal-head">
+                <h2 id="tourModalTitle" data-i18n="tour.picks-title">Show me around</h2>
+                <button class="icon-btn small" type="button" data-close-modal="tourModal" aria-label="Close" data-i18n-attr="aria-label:common.close">
+                    <span data-icon="close"></span>
+                </button>
+            </div>
+            <div id="tourPicks" class="tourPicks"></div>
+            <p class="modal-note" data-i18n="tour.picks-note">Each page shows you around the first time you open it. Pick one to see its tour again.</p>
+        </div>
+    </div>
+
     <!-- Theme Modal -->
     <div class="modal-backdrop hidden" id="themeModal">
         <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
             <div class="modal-head">
-                <h2 id="themeModalTitle">Theme</h2>
-                <button class="icon-btn small" type="button" data-close-modal="themeModal" aria-label="Close">
+                <h2 id="themeModalTitle" data-i18n="theme.title">Theme</h2>
+                <button class="icon-btn small" type="button" data-close-modal="themeModal" aria-label="Close" data-i18n-attr="aria-label:common.close">
                     <span data-icon="close"></span>
                 </button>
             </div>
-            <p class="modal-section-label">Mode</p>
+            <p class="modal-section-label" data-i18n="theme.mode">Mode</p>
             <div class="mode-toggle" id="modeToggle">
-                <button class="mode-btn" type="button" data-mode="light" aria-pressed="false"><span data-icon="sun"></span>Light</button>
-                <button class="mode-btn" type="button" data-mode="dark" aria-pressed="false"><span data-icon="moon"></span>Dark</button>
-                <button class="mode-btn mode-btn-wide" type="button" data-mode="time" aria-pressed="false"><span data-icon="clock"></span>Time-based</button>
+                <button class="mode-btn" type="button" data-mode="light" aria-pressed="false"><span data-icon="sun"></span><span data-i18n="theme.light">Light</span></button>
+                <button class="mode-btn" type="button" data-mode="dark" aria-pressed="false"><span data-icon="moon"></span><span data-i18n="theme.dark">Dark</span></button>
+                <button class="mode-btn mode-btn-wide" type="button" data-mode="time" aria-pressed="false"><span data-icon="clock"></span><span data-i18n="theme.time">Time-based</span></button>
             </div>
             <p class="mode-note" id="modeNote" hidden></p>
-            <p class="modal-section-label">Brand colour</p>
+            <p class="modal-section-label" data-i18n="theme.brand">Brand colour</p>
             <div class="swatch-grid" id="swatchGrid"></div>
         </div>
     </div>
 
     <script src="https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
-    <script src="/lib/uwu-request-signing.js"></script>
     <script src="/js/icons.js"></script>
     <script src="/js/ui.js"></script>
     <script src="/js/theme.js"></script>
+    <script src="/js/reactions.js"></script>
+    <script src="/js/icon-picker.js"></script>
+    <script src="/js/tour.js"></script>
+    <script src="/js/p2p.js"></script>
     <script src="/script.js"></script>
+    <script src="/js/remote-host.js"></script>
     <script src="/js/sw-update.js"></script>
+    <script type="module" src="/js/landing/home.js"></script>
 
 </body>
 

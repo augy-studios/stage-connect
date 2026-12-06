@@ -98,6 +98,8 @@ body {
   background-color: color-mix(in srgb, var(--brand) 10%, var(--bg));
   color: var(--ink);
   min-height: 100vh;
+  /* Nothing may widen the page sideways. Set on body alone, so the page
+     itself still scrolls: on html too, body would become the scroller. */
   overflow-x: hidden;
   transition: background-color 0.25s ease, color 0.25s ease;
 }

@@ -125,7 +125,7 @@ create table public.uwustage_wordcloud (
 create table public.uwustage_reactions (
   id uuid default gen_random_uuid() primary key,
   stage_id uuid not null references uwustage_stages(id) on delete cascade,
-  reaction_type text not null, -- 'heart' | 'fire' | 'clap' | 'wow' | 'laugh'
+  reaction_type text not null, -- 'heart' | 'fire' | 'clap' | 'wow' | 'laugh', or a library icon such as 'io-party-face' (see main/lib/reactions.js)
   reactor_token text not null,
   created_at timestamptz default now()
 );

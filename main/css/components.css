@@ -1,0 +1,616 @@
+/* Shared parts used by both sites (copied to live/ by tools/sync-shared.mjs):
+   the language switcher, page tours, the icon picker, the edge tray, toggle
+   switches and a few small helpers. Tokens live in theme.css. */
+
+/* ===== Helpers ===== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
+}
+
+:where(.form-input, input, textarea):focus-visible {
+  outline: none;
+}
+
+/* Arrows and chevrons that point "forwards" turn round in right-to-left text. */
+[dir="rtl"] .icon-directional svg {
+  transform: scaleX(-1);
+}
+
+.modal-note {
+  margin-top: 14px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ===== Language switcher (assets/i18n/switcher.js) ===== */
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lang-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.lang-btn-label {
+  font-size: 0.85rem;
+}
+
+.lang-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--surface-border);
+  background: var(--surface-strong);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.lang-row:hover {
+  border-color: var(--brand-fill-strong);
+}
+
+.lang-row[aria-selected="true"] {
+  background: var(--brand-fill);
+  border-color: var(--brand-fill-strong);
+  color: var(--on-brand);
+}
+
+.lang-row-name {
+  font-size: 1rem;
+}
+
+.lang-row-check {
+  display: inline-flex;
+  visibility: hidden;
+}
+
+.lang-row-check svg {
+  width: 18px;
+  height: 18px;
+}
+
+.lang-row[aria-selected="true"] .lang-row-check {
+  visibility: visible;
+}
+
+/* ===== Page tours (js/tour.js) =====
+   The dim and chalk colours are fixed: the tour reads the same over a light
+   or a dark page. */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+}
+
+.tourHole {
+  position: fixed;
+  border-radius: 18px;
+  box-shadow: 0 0 0 200vmax rgba(8, 14, 10, 0.86), 0 0 24px 8px rgba(255, 255, 255, 0.35);
+  transition: left 0.3s ease, top 0.3s ease, width 0.3s ease, height 0.3s ease;
+  pointer-events: none;
+}
+
+.tourArrow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.tourLine,
+.tourHead {
+  fill: none;
+  stroke: #f6f1e6;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tourLine {
+  stroke-dasharray: var(--len, 600);
+  stroke-dashoffset: var(--len, 600);
+  animation: tour-draw 0.6s ease forwards;
+}
+
+@keyframes tour-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.tourSkip {
+  position: fixed;
+  top: max(16px, calc(env(safe-area-inset-top) + 12px));
+  left: 16px;
+  padding: 8px 14px;
+  background: none;
+  border: 0;
+  color: #f6f1e6;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.tourCard {
+  position: fixed;
+  box-sizing: border-box;
+  width: min(460px, calc(100vw - 24px));
+  color: #f6f1e6;
+}
+
+.tourCard.solid {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(8, 14, 10, 0.92);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.tourText {
+  font-size: 1.3rem;
+  line-height: 1.35;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  margin: 0;
+}
+
+.tourFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.tourNext {
+  background: #f6f1e6;
+  color: #1a221d;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.tourDots {
+  display: flex;
+  gap: 6px;
+}
+
+.tourDots > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(246, 241, 230, 0.4);
+  transition: width 0.2s ease;
+}
+
+.tourDots > .on {
+  width: 20px;
+  background: #f6f1e6;
+}
+
+body.touring {
+  overflow: hidden;
+}
+
+.tourPicks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ===== Icon picker (js/icon-picker.js) ===== */
+.icon-picker-modal {
+  width: min(640px, calc(100vw - 24px));
+  max-width: 640px;
+  max-height: min(720px, calc(100dvh - 32px));
+  display: flex;
+  flex-direction: column;
+}
+
+.picker-search {
+  position: relative;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.picker-search > span {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  display: inline-flex;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.picker-search > span svg {
+  width: 18px;
+  height: 18px;
+}
+
+[dir="rtl"] .picker-search > span {
+  left: auto;
+  right: 12px;
+}
+
+.picker-search .form-input {
+  padding-inline-start: 38px;
+}
+
+.picker-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+  scrollbar-width: thin;
+}
+
+.picker-tab {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--surface-border);
+  background: var(--surface-strong);
+  color: var(--muted-strong);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.picker-tab.active {
+  background: var(--brand-fill);
+  border-color: var(--brand-fill-strong);
+  color: var(--on-brand);
+}
+
+.picker-status {
+  min-height: 1.2em;
+  margin: 4px 0 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+  overflow-y: auto;
+  min-height: 120px;
+  padding: 2px;
+}
+
+.picker-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: var(--surface-strong);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.picker-icon:hover,
+.picker-icon:focus-visible {
+  border-color: var(--brand-fill-strong);
+  background: var(--brand-fill);
+  color: var(--on-brand);
+  transform: scale(1.06);
+}
+
+.picker-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.picker-more {
+  align-self: center;
+  margin-top: 10px;
+}
+
+.picker-note {
+  margin: 10px 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* ===== Toggle switch ===== */
+.switch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.switch-row input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  border: 1.5px solid var(--surface-border);
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: translate 0.18s ease, background 0.18s ease;
+}
+
+.switch-row input:checked + .switch {
+  background: var(--brand-fill);
+  border-color: var(--brand-fill-strong);
+}
+
+.switch-row input:checked + .switch::after {
+  translate: 16px 0;
+  background: var(--on-brand);
+}
+
+[dir="rtl"] .switch-row input:checked + .switch::after {
+  translate: -16px 0;
+}
+
+[dir="rtl"] .switch::after {
+  left: auto;
+  right: 2px;
+}
+
+.switch-row input:focus-visible + .switch {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
+}
+
+/* ===== Edge tray (docs/edge-tray-spec.md) ===== */
+:root {
+  --glass-btn: 44px;
+  --edge: max(16px, calc(env(safe-area-inset-right) + 16px));
+  --tray-top: max(calc(var(--banner-h, 0px) + 14px), calc(env(safe-area-inset-top) + 14px));
+  --tray-time: 0.34s;
+  --tray-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hud-right {
+  position: fixed;
+  z-index: 800;
+  top: var(--tray-top);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+  transition: top 0.2s ease;
+}
+
+.hud-right > * {
+  pointer-events: auto;
+}
+
+.tray {
+  --tray-shift: calc(var(--glass-btn) + 8px + var(--edge));
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  transition: transform var(--tray-time) var(--tray-ease);
+}
+
+.tray.collapsed {
+  transform: translateX(var(--tray-shift));
+}
+
+.tray-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: var(--glass-btn);
+  padding: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-radius var(--tray-time) var(--tray-ease);
+}
+
+.tray-tab svg {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--tray-time) var(--tray-ease);
+}
+
+.tray.collapsed .tray-tab {
+  border-radius: 12px 0 0 12px;
+  border-right: none;
+}
+
+.tray.collapsed .tray-tab svg {
+  transform: rotate(180deg);
+}
+
+.tray-buttons,
+.tray-views {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.tray-buttons {
+  margin-right: var(--edge);
+}
+
+.tray-rule {
+  width: 24px;
+  height: 1px;
+  margin: 2px 0;
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+.tray-rule[hidden] {
+  display: none;
+}
+
+.glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--glass-btn);
+  height: var(--glass-btn);
+  padding: 0;
+  border-radius: 14px;
+  background: var(--surface);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.glass-btn:hover {
+  transform: translateY(-1px);
+  background: var(--surface-strong);
+  color: var(--ink);
+}
+
+.glass-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* The language button in the tray is the globe alone. */
+.glass-btn.lang-btn .lang-btn-label {
+  display: none;
+}
+
+.tray-buttons > * {
+  transition:
+    opacity calc(var(--tray-time) * 0.8) ease,
+    translate var(--tray-time) var(--tray-ease),
+    scale var(--tray-time) var(--tray-ease),
+    transform 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+  transition-delay: calc(var(--i, 0) * 18ms), calc(var(--i, 0) * 18ms), calc(var(--i, 0) * 18ms), 0s, 0s, 0s;
+}
+
+.tray-buttons > :nth-child(2) { --i: 1; }
+.tray-buttons > :nth-child(3) { --i: 2; }
+.tray-buttons > :nth-child(4) { --i: 3; }
+.tray-buttons > :nth-child(5) { --i: 4; }
+.tray-buttons > :nth-child(6) { --i: 5; }
+.tray-buttons > :nth-child(7) { --i: 6; }
+.tray-buttons > :nth-child(8) { --i: 7; }
+
+.tray.collapsed .tray-buttons > * {
+  opacity: 0;
+  translate: 12px 0;
+  scale: 0.85;
+  transition-delay: 0s;
+}
+
+/* The pre-paint script adds this when the tray was left collapsed, so the
+   page does not watch it slide away on load. */
+html.tray-start-collapsed .tray {
+  transform: translateX(var(--tray-shift));
+}
+
+html.tray-start-collapsed .tray,
+html.tray-start-collapsed .tray * {
+  transition: none !important;
+}
+
+.glass-btn[aria-selected="true"],
+.glass-btn[aria-selected="true"]:hover {
+  background: var(--brand-fill);
+  color: var(--on-brand);
+}
+
+.tray-tab:focus-visible,
+.glass-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  :root {
+    --glass-btn: 40px;
+    --edge: max(10px, calc(env(safe-area-inset-right) + 10px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-right,
+  .tray,
+  .tray-tab,
+  .tray-tab svg,
+  .tray-buttons > *,
+  .glass-btn,
+  .tourHole {
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .tourLine {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
