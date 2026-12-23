@@ -1127,8 +1127,8 @@ a { text-decoration: none; }
 
 .user-menu {
   position: absolute;
-  top: 56px;
-  right: 24px;
+  top: calc(100% + 8px);
+  right: 0;
   background: var(--surface-strong);
   backdrop-filter: blur(18px) saturate(150%);
   -webkit-backdrop-filter: blur(18px) saturate(150%);
@@ -1137,7 +1137,6 @@ a { text-decoration: none; }
   padding: 8px;
   z-index: 150;
   box-shadow: var(--shadow);
-  display: none;
   min-width: 160px;
 }
 
