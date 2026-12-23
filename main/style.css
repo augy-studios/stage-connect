@@ -1883,3 +1883,17 @@ a { text-decoration: none; }
   margin-top: 10px;
   line-height: 1.6;
 }
+
+/* ---- liquid glass: content cards are plain ---- */
+.stage-card,
+.panel-card:not(.remote-bar),
+.auth-card.glass,
+.home-strip {
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* A body as tall as the screen would let the sticky top bar scroll away. */
+body { height: auto; }

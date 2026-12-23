@@ -124,6 +124,10 @@ A stage's reaction set and audience switch are stored in `uwustage_stages.settin
 5. `live.html` loads and calls the main API on `stage.uwuapps.org` for all interactions
 6. When presenter clicks **End Session**, `POST /api/stages/unpublish` → sets `is_live=false`, `slug=null` (slug is released for anyone else to use)
 
+## Liquid glass
+
+The top bar, editor sidebar, remote bar, windows, edge tray and toasts are liquid glass on both sites; cards are plain. `js/glass.js` lists what is glass, and the full method is in `docs/liquid-glass-spec.md`. The Theme window has a Graphics setting: High is liquid glass, Low is frosted glass.
+
 ## Editing shared files
 
 `css/theme.css`, `css/components.css`, most of `js/` and `assets/i18n/` are used by both sites. Edit them in `main/`, then run:

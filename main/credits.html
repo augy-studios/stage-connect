@@ -28,6 +28,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <link rel="manifest" href="/manifest.json" />
     <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/liquid-glass.css">
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="stylesheet" href="/css/components.css">
     <link rel="stylesheet" href="/style.css">
@@ -108,6 +109,12 @@
                 <button class="mode-btn mode-btn-wide" type="button" data-mode="time" aria-pressed="false"><span data-icon="clock"></span><span data-i18n="theme.time">Time-based</span></button>
             </div>
             <p class="mode-note" id="modeNote" hidden></p>
+            <p class="modal-section-label" data-i18n="theme.graphics">Graphics</p>
+            <div class="mode-toggle" role="group" aria-label="Graphics quality" data-i18n-attr="aria-label:theme.graphics-label">
+                <button class="mode-btn" type="button" data-glass-quality="high" aria-pressed="true" data-i18n="theme.high">High</button>
+                <button class="mode-btn" type="button" data-glass-quality="low" aria-pressed="false" data-i18n="theme.low">Low</button>
+            </div>
+            <p class="mode-note" data-i18n="theme.graphics-note">High is liquid glass. Low is plain frosted glass, for a slower device.</p>
             <p class="modal-section-label" data-i18n="theme.brand">Brand colour</p>
             <div class="swatch-grid" id="swatchGrid"></div>
         </div>
@@ -117,6 +124,7 @@
     <script src="/js/ui.js"></script>
     <script src="/js/theme.js"></script>
     <script src="/js/sw-update.js"></script>
+    <script type="module" src="/js/glass.js"></script>
 </body>
 
 </html>

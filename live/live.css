@@ -813,3 +813,12 @@ body { line-height: 1.5; }
         animation: none;
     }
 }
+
+/* ---- liquid glass: content cards are plain ---- */
+.panel-card,
+.center-card.glass {
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}

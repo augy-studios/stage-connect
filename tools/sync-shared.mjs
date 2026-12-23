@@ -20,6 +20,9 @@ const check = process.argv.includes('--check');
 const SHARED = [
   'css/theme.css',
   'css/components.css',
+  'css/liquid-glass.css',
+  'js/glass-page.js',
+  'js/glass.js',
   'js/icons.js',
   'js/ui.js',
   'js/theme.js',

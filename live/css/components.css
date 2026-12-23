@@ -614,3 +614,47 @@ html.tray-start-collapsed .tray * {
     stroke-dashoffset: 0;
   }
 }
+
+/* ===== Liquid glass (docs/liquid-glass-spec.md, js/glass.js says what is glass) ===== */
+
+/* Brand fills and status borders stay, on their glass. */
+.liquid-glass .glass-btn[data-lens]:hover { --lens-tint: color-mix(in srgb, var(--surface-strong) 80%, transparent); }
+.liquid-glass .glass-btn[aria-selected="true"][data-lens] { --lens-tint: var(--brand-fill); }
+.liquid-glass .toast.success[data-lens] { border-color: var(--ok) !important; }
+.liquid-glass .toast.error[data-lens] { border-color: var(--error) !important; }
+
+/* The tray keeps its own unroll and tab transitions. */
+.liquid-glass .tray .tray-tab[data-lens] {
+  transition: border-radius var(--tray-time) var(--tray-ease), scale 0.35s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.liquid-glass .tray-buttons > [data-lens] {
+  transition:
+    opacity calc(var(--tray-time) * 0.8) ease,
+    translate var(--tray-time) var(--tray-ease),
+    scale var(--tray-time) var(--tray-ease),
+    transform 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+  transition-delay: calc(var(--i, 0) * 18ms), calc(var(--i, 0) * 18ms), calc(var(--i, 0) * 18ms), 0s, 0s, 0s;
+}
+.liquid-glass .tray.collapsed .tray-buttons > [data-lens] { transition-delay: 0s; }
+.liquid-glass.tray-start-collapsed .tray [data-lens] { transition: none; }
+
+/* Dimming only: a fade here would leave a window's glass nothing to bend. */
+.liquid-glass .modal-backdrop {
+  transition: background-color 0.2s ease, visibility 0s linear 0s;
+}
+.liquid-glass .modal-backdrop.hidden {
+  opacity: 1;
+  background-color: transparent;
+  transition: background-color 0.18s ease, visibility 0s linear 0.18s;
+}
+
+/* A touch more tint, so the bar's quiet buttons stay readable over the page. */
+.liquid-glass .topbar[data-lens] { --lens-tint: color-mix(in srgb, var(--bg) 92%, transparent); }
+
+/* And in windows, so muted labels keep 4.5:1 over the dimmed page. */
+.liquid-glass :is(.modal, .modal-box, .name-card)[data-lens] {
+  --lens-tint: color-mix(in srgb, var(--bg) 88%, transparent);
+  --lens-tint-large: color-mix(in srgb, var(--bg) 88%, transparent);
+}

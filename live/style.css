@@ -128,3 +128,11 @@ body.join-page {
   right: 0;
   z-index: 100;
 }
+
+/* ---- liquid glass: the join card is content, so it is plain ---- */
+.card.glass {
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}

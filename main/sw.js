@@ -1,7 +1,7 @@
 // Bump CACHE on every deploy that changes anything this worker serves. A
 // changed worker file is what makes the browser install it and show the
 // update bar.
-const CACHE = "stage-connect-v10";
+const CACHE = "stage-connect-v11";
 
 // The icon libraries (about 4.6 MB) change rarely, so they live in their own
 // cache and are fetched again only when ICON_CACHE is bumped. They are what
@@ -25,6 +25,9 @@ const ASSETS = [
   "/assets/slug-words.json",
   "/css/theme.css",
   "/css/components.css",
+  "/css/liquid-glass.css",
+  "/js/glass.js",
+  "/js/glass-page.js",
   "/js/icons.js",
   "/js/ui.js",
   "/js/theme.js",
