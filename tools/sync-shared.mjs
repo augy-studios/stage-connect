@@ -21,6 +21,7 @@ const SHARED = [
   'css/theme.css',
   'css/components.css',
   'css/liquid-glass.css',
+  'js/glass-blobs.js',
   'js/glass-page.js',
   'js/glass.js',
   'js/icons.js',
